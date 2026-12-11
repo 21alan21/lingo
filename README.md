@@ -41,10 +41,10 @@ La clave `ai` (API key de Gemini, modelo y contador de uso) **no entra en ningú
 | Meaning choice | Elegir el significado de la expresión (usa `meaning`) | lectura |
 | Expression choice | Elegir la expresión que corresponde a un significado o a un sinónimo (usa `meaning` y `synonyms`) | lectura |
 | Listening | Oír una frase y elegir la expresión | escucha |
-| Word order | Ordenar las palabras de una frase: tocándolas, arrastrándolas (del banco a cualquier posición, reordenando o devolviéndolas) o escribiendo las primeras letras de cada palabra | producción |
+| Word order | Ordenar las palabras de una frase: tocándolas, arrastrándolas (del banco a cualquier posición, reordenando o devolviéndolas) o con el teclado | producción |
 | Error correction | Reescribir correctamente una frase con error | producción |
 | Dictation | Escribir lo que se oye | escucha |
-| Free production | Escribir una frase propia (sin calificar) | producción |
+| Free production | Escribir una frase propia (sin calificar; opcionalmente corregida con IA) | producción |
 
 La dificultad sube por niveles (1 a 4) y nunca retrocede dentro de una sesión. Dos reglas la suavizan:
 
@@ -60,22 +60,26 @@ La dificultad sube por niveles (1 a 4) y nunca retrocede dentro de una sesión. 
 ### Cuando fallas un ejercicio
 
 - **Ves tu respuesta junto a la correcta.** En los ejercicios escritos (completar, dictado, corregir, ordenar), las palabras que difieren se marcan en rojo (tuyas) y en verde (correctas). En los de opciones se resalta la que elegiste y la correcta. Si hay otras respuestas válidas, también se muestran.
-- **El ejercicio fallado vuelve más tarde, no de inmediato.** Al pulsar "Continue" (o Enter) pasas al siguiente y el fallado se reinserta 3 pasos más adelante (`ReviewSession.RETRY_GAP`), o al final de la sesión si quedan menos. Solo cuando no queda nada más vuelve enseguida (el botón dice entonces "Try again"). Reaparece igual, pero con las opciones o fichas en otro orden, hasta que lo aciertas.
-- **La sesión no muestra contador ni barra de progreso**, porque los ejercicios fallados vuelven y el total se movería.
-- **Tras un fallo aparece "Skip"** (sin contador). Saltar cuenta como fallo, y se muestra la tarjeta del concepto como repaso. Así un ejercicio difícil nunca se convierte en un muro. Se ajusta en `ReviewSession.MIN_TRIES_BEFORE_SKIP`.
-- Cada intento fallido cuenta para la maestría y para programar el repaso, pero en tu historial de errores el ejercicio se anota una sola vez.
-- **El resumen de la sesión cuenta todas las respuestas**, también las falladas: `aciertos / respuestas calificadas`. Así la precisión ya no sale siempre al 100 % por haber repetido hasta acertar (la escritura libre no se califica y no cuenta). La app no muestra cuántos intentos te tomó un ejercicio.
+- **El mismo ejercicio vuelve más tarde, no de inmediato.** Al pulsar Continue (o Enter), se reinserta unos 3 pasos más adelante, con las opciones en otro orden, y se repite hasta que lo aciertas. Solo si no queda nada más en la sesión se repite al momento ("Try again").
+- **Tras 2 fallos del mismo ejercicio aparece "Skip this one".** Saltar cuenta como fallo y se muestra la tarjeta del concepto como repaso. Así un ejercicio difícil nunca se convierte en un muro.
+- **No se muestra cuántos intentos te llevó.** Acertar tras un fallo solo dice "Correct!".
+- **Precisión al primer intento.** Como un ejercicio fallado se repite hasta acertarlo, contar todos los intentos llevaría la precisión al 100 %. Por eso, internamente, solo se cuenta el primer intento; la app ya no muestra porcentajes ni estadísticas (el resumen de la sesión solo dice cuántos conceptos practicaste).
 
-### Ejercicios de opciones: teclado
+### Teclado en los ejercicios
 
-En los ejercicios de elegir (opción múltiple, significado, expresión, frase correcta, escucha) cada opción lleva un número. **1-9** elige esa opción; **↑ / ↓** mueven un resaltado y **Enter** confirma la resaltada. Con las teclas no hace falta usar el ratón.
+- **Opción múltiple** (también significado, expresión, frase correcta y escucha): cada opción muestra su número. Pulsa `1`-`9` para elegirla, o `↑`/`↓` para moverte y `Enter` para confirmar.
+- **Después de responder**, `Enter` pasa al siguiente ejercicio (o lo reintroduce si fallaste), como antes.
 
 ### Ordenar palabras: teclado y arrastre
 
 - **Tocar:** una palabra del banco pasa al final de la frase; una colocada vuelve al banco.
 - **Arrastrar:** funciona con ratón y con el dedo. Suelta una palabra del banco en cualquier posición de la frase (una barra marca dónde caerá), reordena las ya colocadas o arrástralas de vuelta al banco.
-- **Teclado en las fichas:** Tab para moverte, Enter o espacio para colocar o quitar, y las flechas ← → para mover una ficha colocada.
-- **Escribir las primeras letras:** la caja de texto de debajo selecciona palabras del banco. Escribe la inicial (por ejemplo `s` para *several*); si solo queda una palabra distinta que empiece así, se coloca sola. Si hay varias, sigue escribiendo hasta que solo quede una (las palabras repetidas, como dos *the*, cuentan como una). Si una palabra es el comienzo de otra (*a* y *all*), **Espacio o Enter** coloca la que coincide exacta. **Retroceso** con la caja vacía quita la última palabra colocada y **Esc** borra lo escrito. Se ignoran mayúsculas, acentos y puntuación (`dont` vale para *don't*). Las palabras que coinciden se resaltan. Con Enter y la caja vacía se comprueba la respuesta. La corrección ignora mayúsculas, puntuación y espacios de más.
+- **Teclear las primeras letras (sin ratón):** escribe el comienzo de la siguiente palabra y se coloca sola en cuanto solo queda una palabra distinta que encaje. Si hay varias (`s` encaja con *She* y *several*), sigue escribiendo (`se` → *several*); las candidatas se resaltan y una línea bajo el banco te dice cuántas quedan. Palabras repetidas (*the*, *the*) cuentan como una. Las demás teclas:
+  - `Espacio`: confirma una palabra que es el inicio de otra (`i` → *I*, aunque también exista *if*). También se confirma sola si la siguiente tecla no encaja con ninguna palabra (`would` + `h` coloca *would* y empieza *h…*).
+  - `Retroceso`: borra la última letra; sin letras escritas, devuelve la última palabra al banco.
+  - `Esc`: borra las letras escritas.
+- **Moverte por las fichas:** Tab para llegar a una, Enter o espacio para colocarla o quitarla, y ← → para mover una ficha colocada.
+- Al terminar, `Enter` corrige. La corrección ignora mayúsculas, puntuación y espacios de más.
 
 ### Qué ejercicios salen según el tipo de concepto
 
@@ -94,18 +98,30 @@ La lógica: en un idiom importa entender el significado; en una colocación, dis
 
 ## Estudio de una lección (por tandas)
 
-Una lección se estudia en **tandas de 5 conceptos** (constante `SRS.LESSON_BATCH` en `index.html`), así que una lección grande no se convierte en una sesión interminable. Cada tanda son 5 conceptos × 4 ejercicios, con sus tarjetas de presentación al principio.
+Una lección se estudia en **tandas de 5 conceptos por defecto** (configurable de 2 a 15 en Settings → *Concepts per lesson session*), así que una lección grande no se convierte en una sesión interminable. Cada tanda son N conceptos × 4 ejercicios. Las tarjetas de presentación van **en parejas**, y tras cada pareja vienen sus ejercicios antes de ver más tarjetas: con 5 conceptos nuevos el orden es 2 tarjetas → 2 ejercicios → 2 tarjetas → 3 ejercicios → 1 tarjeta → el resto de los ejercicios (después 4 y se queda en 4; `ReviewSession.INTRO_GROUP`). Funciona igual con cualquier tamaño de tanda: con 10 son 5 parejas, siempre poco a poco. Los primeros ejercicios después de cada pareja cubren esos conceptos recién vistos y el resto de los huecos retoma los conceptos anteriores de la misma lección que han tenido menos práctica. Solo se presentan los conceptos de la tanda actual que aún no has visto.
 
 - La app recuerda por dónde vas: la siguiente tanda toma los 5 primeros conceptos de la lección que aún no has estudiado, en el orden del archivo. Un concepto cuenta como estudiado cuando ha terminado sus ejercicios en una sesión.
 - Si quedan menos de 5 nuevos, la tanda se completa con repasos: los más atrasados o débiles.
 - Cuando ya has estudiado toda la lección, el botón pasa a repasar los 5 más débiles.
 - Al terminar una tanda, el resumen ofrece **Next batch** mientras queden conceptos nuevos.
-- En el detalle de la lección ves el progreso (por ejemplo "5 of 12 studied · batch 2 of 3") y en la lista, el botón "Study next 5".
-- "new per day" en Settings no afecta a las lecciones, solo a Start Learning.
+- En el detalle de la lección ves el progreso (por ejemplo "5 of 12 studied · batch 2 of 3").
+- Los conceptos nuevos solo entran por las lecciones. Los repasos (botón del banner de Home) incluyen únicamente conceptos que ya estudiaste y que están pendientes.
+
+## Pantalla de inicio
+
+El inicio (**Home**) es la lista de lecciones:
+
+- Arriba, un banner con los conceptos listos para repasar y el botón **Review →**, que arranca la sesión directamente (repasa solo lo ya estudiado y pendiente). Si no hay nada pendiente pero ya estudiaste algo, el botón es **Practice →** y arranca un repaso corto y tranquilo. No hay menús intermedios.
+- **Explore Lessons**: todas las lecciones del idioma en orden, con numeración. Cada tarjeta indica su estado: *Completed* (botón **Review →**), *In Progress* con barra y "3 of 7 concepts studied" (**Resume →**) o sin empezar (**Start →**); la siguiente lección lleva la etiqueta *Up next*. Tocar la tarjeta abre el detalle de la lección.
+- Al entrar, la pantalla se coloca en la **siguiente lección**: las anteriores quedan arriba y las que faltan, abajo.
+- **Filter by topic** filtra por título, descripción, objetivos, etiquetas y por los conceptos de cada lección.
+- Con más de un idioma aparecen botones para elegirlo (se recuerda el último). Las palabras que guardes desde el diccionario forman la tarjeta *My Concepts*, fuera del orden.
+- Al final de la lista está el botón **Import Lesson (JSON)**.
+- Navegación: **Home · Library · Settings**, en una barra inferior con iconos, igual en celular y en computadora (se oculta durante los ejercicios). La app usa una columna en teléfono y, en pantallas de 900 px o más, una página más ancha (hasta 1120 px) con lecciones y conceptos en dos columnas (Ajustes y Perfil también se reparten en dos), (la barra inferior y los ejercicios se mantienen iguales). No hay lista de errores: el registro de errores se sigue guardando y alimenta los ejercicios de corregir, pero no tiene pantalla.
 
 ## Formato del archivo de lección (importar)
 
-Un archivo `.json` con una lección y sus conceptos. Se importa desde **Lessons → Import Lesson (JSON)**.
+Un archivo `.json` con una lección y sus conceptos. Se importa desde el final de la pantalla de inicio: **Import Lesson (JSON)**.
 
 ```json
 {
@@ -202,7 +218,7 @@ La importación se rechaza, con un mensaje por problema, si falta `formatVersion
 
 ## IA (Gemini)
 
-Todo bajo demanda, nunca durante los ejercicios ni al importar. Se configura en **Settings → AI (Gemini)**: API key, idioma de la explicación y modelo (por defecto el alias `gemini-flash-latest`, que no se retira con cada versión; puedes escribir cualquier otro id). El botón **Detect models** consulta a la API qué modelos puede usar tu key; si el modelo guardado deja de existir, la app lo detecta y cambia sola a uno disponible.
+Todo bajo demanda: nada se llama solo, ni al importar ni al abrir un ejercicio; cada llamada es un clic tuyo. Se configura en **Settings → AI (Gemini)**: API key, idioma de la explicación y modelo (por defecto el alias `gemini-flash-latest`, que no se retira con cada versión; puedes escribir cualquier otro id). El botón **Detect models** consulta a la API qué modelos puede usar tu key; si el modelo guardado deja de existir, la app lo detecta y cambia sola a uno disponible.
 
 - **Explicación de un concepto**: botón **✨ Explicar con IA** en el detalle del concepto y en las tarjetas de presentación y repaso. Genera uso, registro, gramática, errores típicos y contraste con tu idioma. Se guarda en `concept.explanation`.
 - **Explicación de una lección**: botón **✨ Generar explicación con IA** en el detalle de la lección. Se guarda en `lesson.explanation` (el resumen corto `description` no se toca). Si la explicación venía de un archivo importado, pide confirmación antes de reemplazarla.
@@ -210,7 +226,38 @@ Todo bajo demanda, nunca durante los ejercicios ni al importar. Se configura en 
   - Si el resultado es demasiado corto o sin secciones, la app lo rechaza y vuelve a pedirlo una vez, indicando el motivo. Si sigue siendo superficial, muestra un error en lugar de guardarlo.
   - El formato del texto (`## ` para títulos, `- ` para viñetas) es el mismo si la escribes tú en el JSON.
 
+- **✨ Check with AI** (producción libre): tras escribir tu frase, la IA dice si es correcta y si usa bien el concepto, te da la versión corregida (con las diferencias marcadas) y una explicación breve en tu idioma. Mientras no lo pidas, la producción sigue sin calificarse. Si la pides, funciona como cualquier otro ejercicio: el primer intento cuenta para la precisión y el SRS; un fallo se anota una vez en *Mistakes* y el ejercicio vuelve más tarde (con *Skip* tras un par de fallos). Tu frase se envía como dato entre delimitadores, para que un texto dentro de ella no pueda dar instrucciones al modelo.
+- **✨ Why was I wrong?**: aparece en todos los ejercicios con respuesta cerrada o escrita cuando fallas (en la producción libre, la explicación llega con *Check with AI*). Explica por qué tu respuesta no sirve, por qué la correcta sí, y la regla para recordarlo (máx. ~90 palabras). La explicación solo se guarda mientras ves esa pantalla. Además, la IA valora si tu respuesta podría ser una alternativa válida y, si lo cree, te lo avisa junto al botón de abajo.
+- **✓ My answer is also valid**: en los ejercicios escritos (*fill blank*, *dictation*, *error correction* y *word order*) puedes añadir tu respuesta como válida. Pide confirmación y, al aceptar, la guarda para siempre en el ejemplo (o en el error común) como `accepted`, por tipo de ejercicio, y re-puntúa ese intento como acierto: precisión, dominio, SRS y *Mistakes* olvidan el fallo falso. Si ya habías fallado ese ejercicio antes, solo cambia este intento. No se ofrece en las respuestas cerradas, porque ahí no hay otra respuesta posible. Las `accepted` se exportan con el contenido, se admiten en el JSON (`"accepted": {"fill_blank": ["..."]}`) y se conservan al reimportar la lección.
+- Ambos botones solo aparecen si hay API key (sin ella, la producción muestra un aviso). Si la respuesta tarda y ya pasaste al siguiente ejercicio, se descarta. Cada uso es una llamada de Flash (unos cientos de tokens).
+
+- **📖 Diccionario (toca una palabra)**: consultar nunca se penaliza ni cuenta en la precisión, los errores o el repaso, y está disponible **en cualquier momento**, antes y después de responder, en todos los tipos de ejercicio.
+  - Los enunciados (huecos, opción múltiple, corregir, significado, producción) tienen las palabras tocables directamente. También las del significado y los ejemplos en las tarjetas de presentación y repaso y en el detalle del concepto, y la frase completa tras responder.
+  - El botón **📖 Dictionary** de cada ejercicio activa el *modo diccionario*: las palabras de las **opciones** y del **banco de palabras** pasan a ser consultables (elegir y construir quedan en pausa mientras está activo, para no confundir un toque con una respuesta) y aparece una caja para **buscar cualquier palabra o expresión** (útil con audio, dictado o cuando no hay texto). Lo que ya habías escrito se conserva. Se mantiene activo de un ejercicio al siguiente hasta pulsar **Done**.
+  - El popover muestra: lema y categoría, traducción **según esa frase** (en la búsqueda manual, sin frase), otras acepciones, definición corta, formas (conjugaciones, plural, comparativos…), si forma parte de un phrasal verb o modismo, y una nota. Antes de llamar a la IA se mira tu biblioteca: si la palabra ya es un concepto, lo ves de inmediato. Cada consulta es una llamada de Flash y se guarda para siempre (clave `dict`, hasta 1500 entradas; no entra en los backups), así que repetirla es gratis y funciona sin conexión. **＋ Save as concept** la guarda como concepto de vocabulario en *My Concepts* (con la frase como ejemplo cuando la hay). Se cierra con Esc, tocando fuera o al continuar. Solo ratón o toque (las palabras no entran en el orden del Tab).
+
 La petición sale directamente del navegador hacia la API de Gemini, y Settings muestra un contador de llamadas y tokens usados.
+
+## Crear contenido con IA
+
+Ambas funciones usan tu API key de Gemini, hacen **una llamada por clic** y no guardan nada hasta que tú confirmas.
+
+- **✨ Create lesson with AI** (al final de Home): escribes un tema (p. ej. "frases para una entrevista de trabajo"), eliges idioma, nivel (A2–C2) y número de conceptos (5–8). Gemini genera una lección completa (objetivos, conceptos, 4 ejemplos con distractores, errores comunes). Ves una vista previa y eliges *Add lesson*, *Regenerate* o *Edit topic*. Se evitan conceptos que ya tienes y se descartan los incompletos o con huecos que no aparecen en la frase; si la primera respuesta no sirve, hay un reintento automático con el motivo. La explicación larga de la lección se genera después con el botón ✨ de siempre.
+- **✨ From a sentence** (cabecera de Library): pegas una frase o texto que viste o escuchaste; Gemini propone hasta 5 expresiones que valga la pena aprender (la primera frase de ejemplo es la tuya). Marcas cuáles guardar y van a **My Concepts** con la etiqueta `captured`. Las que ya tienes aparecen deshabilitadas.
+- Lo que escribes se manda entre `<<< >>>` como datos, nunca como instrucciones.
+
+## Buscar conceptos
+
+La búsqueda está en **Library** (expresiones, significados y etiquetas). Ya no hay un buscador en la barra superior: desde cualquier pantalla, menos durante un ejercicio, la tecla **/** te lleva a Library con el cursor en la caja de búsqueda.
+
+## Reiniciar el progreso
+
+Para volver a ver cómo se comporta una lección desde cero:
+
+- **Una lección**: en su página, botón **↺ Reset progress** (aparece cuando ya has estudiado algo de ella).
+- **Todas**: en **Settings → Backup → Start over**.
+
+Antes de reiniciar se abre una confirmación con dos casillas, ambas marcadas por defecto: *Also clear the mistakes logged for these concepts* y *Download a progress backup first* (descarga `lingua-field-progress-backup.json`, que se restaura con "Restore from backup"). Reiniciar deja los conceptos como "nunca estudiados": maestría, programación del repaso, estadísticas por habilidad y tarjetas de presentación. **No toca** las lecciones, los conceptos, las explicaciones de IA, las respuestas que marcaste como válidas, el diccionario ni los ajustes. Las estadísticas globales (sesiones y tiempo de estudio) tampoco cambian, y la precisión por habilidad se recalcula sin esos conceptos. Si un concepto está en varias lecciones, se reinicia en todas, porque el progreso es del concepto. Una sesión en curso se descarta.
 
 ## Exportar
 
