@@ -81,24 +81,38 @@ La dificultad sube por niveles (1 a 4) y nunca retrocede dentro de una sesión. 
 - **Moverte por las fichas:** Tab para llegar a una, Enter o espacio para colocarla o quitarla, y ← → para mover una ficha colocada.
 - Al terminar, `Enter` corrige. La corrección ignora mayúsculas, puntuación y espacios de más.
 
-### Qué ejercicios salen según el tipo de concepto
+### Recetas por nivel: qué ejercicios lleva una sesión
 
-Cada nivel de dificultad tiene sus propios tipos de ejercicio (nivel 1: opción múltiple, completar, significado; nivel 2: escucha, frase correcta, expresión; nivel 3: ordenar, corregir; nivel 4: dictado, escritura libre). El tipo de concepto decide cuáles se prefieren dentro de cada nivel. Reparto aproximado medido en simulación:
+Una sesión de lección es una **receta**: cuántos ejercicios de cada tipo lleva según el nivel de la lección (A1–C2), y cuántos conceptos. Reconocer es más fácil que producir, así que los niveles bajos meten **más conceptos** con **casi nada de escritura libre**, y los altos meten menos conceptos con mucha producción. Valores por defecto:
 
-| Tipo de concepto | Nivel 1 | Nivel 2 | Nivel 3 | Nivel 4 |
-|---|---|---|---|---|
-| `idiom` | significado 57 % | expresión 50 % | ordenar 66 % | libre 52 % |
-| `phrasal_verb` | opción múltiple y completar | expresión y frase correcta | corregir | libre y dictado |
-| `vocabulary` | significado 44 % | expresión 49 % | corregir y ordenar | libre y dictado |
-| `collocation` | opción múltiple y completar 42 % cada una | frase correcta 61 % | corregir 75 % | libre 67 % |
-| `expression` | las tres por igual | escucha 50 % | ordenar 66 % | libre 57 % |
-| `grammar_pattern` / `sentence_pattern` | completar 51 % | frase correcta 69 % | corregir 67 % | libre 75 % |
+| Nivel | Conceptos | Ejercicios | Opción múltiple | Unir / ordenar | Escritura guiada | Escritura libre |
+|---|---|---|---|---|---|---|
+| A1 | 8 | 20 | 9 | 6 | 4 | 1 |
+| A2 | 8 | 25 | 9 | 6 | 8 | 2 |
+| B1 | 7 | 25 | 6 | 5 | 10 | 4 |
+| B2 | 6 | 25 | 5 | 4 | 10 | 6 |
+| C1 | 5 | 25 | 3 | 2 | 10 | 10 |
+| C2 | 5 | 25 | 3 | 1 | 9 | 12 |
 
-La lógica: en un idiom importa entender el significado; en una colocación, distinguir la combinación correcta de la incorrecta; en gramática, detectar y corregir errores, y en una expresión funcional, producirla. Los pesos están en `Exercise.TYPE_WEIGHTS`, en `index.html`, y se pueden retocar. Si un concepto no tiene los datos que necesita un ejercicio (por ejemplo, no tiene `commonMistakes`), ese ejercicio simplemente no sale.
+**Se controla en Settings → Lesson recipes**: una pestaña por nivel, un contador (− / +) por cada tipo de ejercicio, el total de la sesión, los conceptos por sesión y botones para volver a los valores por defecto (por nivel o todos). Lo cambiado se marca con un punto. Se guarda en el navegador (`meta.recipes`) y viaja en el backup.
 
-## Estudio de una lección (por tandas)
+Cómo se arma una sesión: se expande la receta, se reparte entre los conceptos del lote (cada concepto recibe sus ejercicios **de fácil a difícil**, y el reparto es parejo), y las tarjetas de presentación siguen apareciendo de a poco (parejas con 2, 3, 4 ejercicios entre una pareja y otra). Si a un concepto le falta un dato que un tipo necesita (p. ej. traducción), ese ejercicio se **sustituye** por el tipo más parecido posible; los tipos aún no construidos se sustituyen igual y aparecen con "(soon)" en el editor. Un lote corto (los últimos conceptos de una lección) da una sesión proporcionalmente más corta. Los repasos espaciados (botón Review) dan **un ejercicio por concepto**, elegido al azar con los pesos de la receta del nivel de ese concepto; la escritura libre solo sale con 3 o más repasos ya aprobados.
 
-Una lección se estudia en **tandas de 5 conceptos por defecto** (configurable de 2 a 15 en Settings → *Concepts per lesson session*), así que una lección grande no se convierte en una sesión interminable. Cada tanda son N conceptos × 4 ejercicios. Las tarjetas de presentación van **en parejas**, y tras cada pareja vienen sus ejercicios antes de ver más tarjetas: con 5 conceptos nuevos el orden es 2 tarjetas → 2 ejercicios → 2 tarjetas → 3 ejercicios → 1 tarjeta → el resto de los ejercicios (después 4 y se queda en 4; `ReviewSession.INTRO_GROUP`). Funciona igual con cualquier tamaño de tanda: con 10 son 5 parejas, siempre poco a poco. Los primeros ejercicios después de cada pareja cubren esos conceptos recién vistos y el resto de los huecos retoma los conceptos anteriores de la misma lección que han tenido menos práctica. Solo se presentan los conceptos de la tanda actual que aún no has visto.
+#### Tipos de ejercicio disponibles
+
+- **Opción múltiple (los 11)**: palabra nativa → opciones en inglés · palabra en inglés → opciones nativas · definición nativa → palabra en inglés · definición en inglés → opciones nativas · definición en inglés → palabra en inglés · elegir la oración correcta · completar el hueco con opciones · audio de la palabra → opciones en inglés · audio de la palabra → opciones nativas · palabra → elegir el audio correcto · hueco → elegir el audio correcto (cada opción es una grabación: reproduces y eliges).
+- **Ordenar**: frase nativa → ordenar las palabras en inglés · audio → ordenar las palabras.
+- **Escritura guiada**: frase nativa → escribirla en inglés · dictado de frase · completar el hueco escribiendo · corregir el error.
+- **Escritura libre**: escribe una oración con la expresión (opcionalmente revisada por la IA).
+- **Unir pares (5 variantes)**: palabra ↔ significado en tu idioma (ambos sentidos) · palabra ↔ audio · palabra ↔ definición en inglés. Toca uno a la izquierda y su pareja a la derecha; cuenta como UN ejercicio (4 pares). Se considera acertado con a lo más 1 error. Necesita al menos 2 conceptos más del mismo idioma; si no, se cambia por ordenar frases.
+- **Escribir la palabra (3 variantes)**: desde la traducción · desde el audio · desde la definición en inglés (la palabra se tapa dentro de la definición). Solo para expresiones cortas y sin fórmulas ni paréntesis.
+- **Responder una pregunta** y **reescribir una oración** (escritura libre): usan los campos nuevos `questions` y `rewrites`; la IA los genera al crear la lección y los puedes editar en el editor de conceptos. Si un concepto no los tiene, se cambia por «escribe una oración». Con la clave de Gemini puedes pedir la revisión ✨ de tu respuesta.
+
+El apoyo en la lengua materna desaparece solo con el nivel: en A1 casi todo el reconocimiento usa español ⇄ inglés, y a partir de B2 todo es en inglés.
+
+## Estudio de una lección (por sesiones)
+
+Una lección se estudia en **sesiones de N conceptos** (N depende del nivel, ver la receta; configurable por nivel en Settings → Lesson recipes), así que una lección grande no se convierte en una sesión interminable. Las tarjetas de presentación van **en parejas**, y tras cada pareja vienen sus ejercicios antes de ver más tarjetas: con 5 conceptos nuevos el orden es 2 tarjetas → 2 ejercicios → 2 tarjetas → 3 ejercicios → 1 tarjeta → el resto de los ejercicios (después 4 y se queda en 4; `ReviewSession.INTRO_GROUP`). Funciona igual con cualquier tamaño de tanda: con 10 son 5 parejas, siempre poco a poco. Los primeros ejercicios después de cada pareja cubren esos conceptos recién vistos y el resto de los huecos retoma los conceptos anteriores de la misma lección que han tenido menos práctica. Solo se presentan los conceptos de la tanda actual que aún no has visto.
 
 - La app recuerda por dónde vas: la siguiente tanda toma los 5 primeros conceptos de la lección que aún no has estudiado, en el orden del archivo. Un concepto cuenta como estudiado cuando ha terminado sus ejercicios en una sesión.
 - Si quedan menos de 5 nuevos, la tanda se completa con repasos: los más atrasados o débiles.
@@ -145,6 +159,9 @@ Un archivo `.json` con una lección y sus conceptos. Se importa desde el final d
       "expression": "check in",
       "meaning": "to register on arrival at a hotel or airport",
       "translation": "registrarse",
+      "meaningNative": "opcional: la definición en tu idioma (la usan los ejercicios definición nativa ⇄ inglés)",
+      "questions": [{"question": "opcional: pregunta abierta que se responde usando la expresión", "sample": "respuesta modelo"}],
+      "rewrites": [{"original": "opcional: oración sin la expresión", "sample": "la misma oración usando la expresión"}],
       "level": "B2",
       "ipa": "/tʃek ɪn/",
       "etymology": "Opcional: de dónde viene la expresión.",
@@ -246,6 +263,11 @@ Ambas funciones usan tu API key de Gemini, hacen **una llamada por clic** y no g
 - **✨ From a sentence** (cabecera de Library): pegas una frase o texto que viste o escuchaste; Gemini propone hasta 5 expresiones que valga la pena aprender (la primera frase de ejemplo es la tuya). Marcas cuáles guardar y van a **My Concepts** con la etiqueta `captured`. Las que ya tienes aparecen deshabilitadas.
 - Lo que escribes se manda entre `<<< >>>` como datos, nunca como instrucciones.
 
+## Editar y borrar
+
+- **Lección** (botones en la página de la lección): **✎ Edit lesson** (título, nivel, idioma, descripción, objetivos, explicación, etiquetas y orden de los conceptos), **＋ Add concept** (formulario completo para un concepto nuevo dentro de esa lección) y **🗑 Delete** (con casillas: borrar también sus conceptos con su progreso y errores —solo los que ninguna otra lección usa— y descargar antes la lección en JSON).
+- **Concepto** (ficha en Library): **✎ Edit** con un formulario por campo (expresión, tipo, nivel, idioma, significado, traducción, definición en tu idioma, IPA, patrones, sinónimos, notas, etimología, etiquetas, ejemplos con hueco/respuestas aceptadas/traducción/pista/opciones incorrectas y errores comunes) y **🗑 Delete**. Se valida que el hueco aparezca en la frase y que ninguna opción incorrecta sea también correcta. Si no cambias la frase, las respuestas que marcaste como válidas se conservan; si cambias el significado, se descarta la explicación de IA guardada (ya no coincide).
+
 ## Buscar conceptos
 
 La búsqueda está en **Library** (expresiones, significados y etiquetas). Ya no hay un buscador en la barra superior: desde cualquier pantalla, menos durante un ejercicio, la tecla **/** te lleva a Library con el cursor en la caja de búsqueda.
@@ -263,3 +285,6 @@ Antes de reiniciar se abre una confirmación con dos casillas, ambas marcadas po
 
 - **Export Everything**: contenido, progreso y configuración (sin la API key).
 - **Export Content**: lecciones y conceptos.
+
+### Furigana y pinyin (japonés / chino)
+Las lecturas se guardan en formato Anki: `食[た]べる`, `你[nǐ]好[hǎo]` (campo `ruby` en el concepto y en cada ejemplo; al quitar los corchetes debe quedar exactamente el texto). Se muestran sobre el texto en lecciones, ejercicios y fichas; se activan/desactivan en Ajustes. La IA las genera al crear lecciones japonesas/chinas; para lo que ya tienes, usa «✨ Add readings» en la lección o en el concepto (una llamada por clic, hasta 10 conceptos). También puedes escribirlas en el editor. Sin lectura guardada no hay furigana (la app es offline y no trae diccionario), pero los kanji ya conocidos se reutilizan en textos nuevos.
