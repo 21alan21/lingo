@@ -126,6 +126,7 @@ Una lección se estudia en **sesiones de N conceptos** (N depende del nivel, ver
 - Cuando ya has estudiado toda la lección, el botón pasa a repasar los 5 más débiles.
 - Al terminar una tanda, el resumen ofrece **Next batch** mientras queden conceptos nuevos.
 - En el detalle de la lección ves el progreso (por ejemplo "5 of 12 studied · batch 2 of 3").
+- **Reanudar:** si dejas una lección a medias, el avance se guarda en este dispositivo (no se sincroniza con Drive) antes de cada ejercicio. Al volver a pulsar el botón de esa lección aparece «Continue / Start over». Se descarta al terminar la sesión o pasados 30 días.
 - Los conceptos nuevos solo entran por las lecciones. Los repasos (botón del banner de Home) incluyen únicamente conceptos que ya estudiaste y que están pendientes.
 
 ## Pantalla de inicio
@@ -265,8 +266,8 @@ La petición sale directamente del navegador hacia la API de Gemini, y Settings 
 ### Leer en voz alta
 Ejercicio de práctica (familia **Speaking** en las recetas, con 0 por defecto en todos los niveles: súbelo en Settings → recetas del nivel que quieras). Necesita micrófono y tu API key; sin ellos, sus huecos se cambian por otro ejercicio.
 1. Ves una frase de ejemplo; puedes escucharla, grabarte (hasta 15 s) y pulsar **Check my reading**.
-2. El audio se envía a Gemini (modelo de la tarea «escuchar tu voz») **sin la frase objetivo**, para que transcriba lo que dijiste y no lo que esperaba oír. Devuelve la transcripción literal y, a lo sumo, dos comentarios sobre el ritmo o las pausas.
-3. La comparación con la frase la hace la app: marca las palabras que no coinciden (caracteres, en japonés/chino) y muestra «X de N».
+2. El audio se envía a Gemini (modelo de la tarea «escuchar tu voz») **sin la frase objetivo**, para que transcriba lo que dijiste y no lo que esperaba oír. Devuelve solo la transcripción literal (se muestra como «Transcript (model)»). No se comenta nada sobre pausas, vacilaciones ni ritmo: quien aprende un idioma las tiene y no cuentan.
+3. La comparación con la frase la hace la app (se da por buena si coincide al menos el 80 %, lo importante es que se te entienda): marca las palabras que no coinciden (caracteres, en japonés/chino) y muestra «X de N».
 Límites a tener en cuenta: es una guía, no una nota. Detecta palabras omitidas o cambiadas, no evalúa fonemas ni acento, y la transcripción puede equivocarse. **No cambia el calendario de repaso ni registra errores**, y nunca es el único ejercicio de un concepto. El audio viaja a Google; según sus términos, el nivel gratuito de la API puede usar los datos para mejorar sus productos. La grabación solo vive en memoria. En Safari (iPhone) la grabación se convierte a WAV en el navegador antes de enviarla; ese camino no se ha probado en un dispositivo real.
 
 ## Crear contenido con IA
@@ -351,3 +352,35 @@ En Home, el botón **Modules** (junto al filtro) abre un menú: *Collapse all*, 
 - **En la vista previa de importación** cada lección tiene su selector de **módulo** (el del archivo, uno existente de ese idioma, «General» o «＋ New module…» para escribir un nombre nuevo) y una **✕** para quitarla de la importación si te equivocaste de archivo; solo se instalan las que quedan.
 - **Lecciones creadas con IA:** en la vista previa (antes de «Add lesson») también eliges el módulo (General, uno existente de ese idioma o uno nuevo).
 
+
+
+## Idiomas independientes
+Cada idioma se trabaja por separado: los repasos (diario, rápido, débiles, errores, escucha, producción), la práctica libre y los contadores de Home solo usan conceptos del **idioma activo** (el que eliges en Home). La voz también es por idioma: Settings → Voice → eliges el idioma a configurar y guardas voz, velocidad y tono para él; solo se usan voces de ese idioma.
+
+## Detalles de los ejercicios
+- **Responder una pregunta** (`answer_question`): se evalúa que la respuesta sea coherente, natural y gramatical; ya no se exige usar la expresión del concepto.
+- **Cuadros de texto largos** (traducir, dictado, «escribe la frase», corregir): son áreas que crecen con el texto. Enter envía; Shift+Enter no hace nada.
+- **Ordenar con audio:** la frase completa tiene prioridad; tocar una palabra mientras suena la frase no la corta.
+- Las definiciones se muestran en su propia línea, debajo de la instrucción.
+
+## Gramática (`grammar_pattern`)
+Los conceptos de tipo `grammar_pattern` no se trabajan como el vocabulario. No hay que marcar nada: la app mira qué campos tiene el concepto.
+- **Ejercicios que reciben:** elegir la frase correcta y corregir el error (necesitan `commonMistakes`), reescribir (`rewrites`), responder usando el patrón (`questions`) y escribir una frase propia (siempre posible). Unir pares solo si el concepto es un elemento simple (hasta 3 palabras, sin fórmulas con `+`), como un pronombre, y tiene `translation`. No reciben definiciones, dictado de la palabra, huecos del propio patrón ni unir definiciones.
+- **Cantidad:** de 2 a 3 ejercicios por sesión (no tantos como una palabra), del más fácil al más difícil. En repasos sube con el intervalo: elegir la correcta → corregir → reescribir/responder → frase propia. Las respuestas y reescrituras se evalúan exigiendo usar el patrón.
+- **Lecciones con gramática:** son las que contienen algún `grammar_pattern`; no hay campo ni casilla. Al crear una lección con IA, el tema decide: si trata de gramática, la IA incluye 1–3 patrones al principio y los ejemplos de todos los demás conceptos tienen que usar esos patrones (en algunos, el hueco es la parte gramatical). Si el tema es solo vocabulario, no incluye gramática. Un patrón generado debe traer al menos un error común y una pregunta o reescritura; si no, se reintenta.
+- **Campos en el JSON.** Un `grammar_pattern` usa una forma reducida; todo lo demás sobra:
+```json
+{
+  "id": "g_present_perfect", "type": "grammar_pattern", "level": "B1",
+  "expression": "have / has + past participle",
+  "meaning": "Used for finished actions that matter now. Contrast: past simple for a finished time.",
+  "meaningNative": "Se usa para acciones terminadas que importan ahora…",
+  "translation": "",
+  "examples": [ { "text": "She has already eaten.", "translation": "Ella ya comió." } ],
+  "commonMistakes": [ { "wrong": "I have saw it.", "correct": "I have seen it." } ],
+  "questions": [ { "question": "What have you done today?", "sample": "I have worked a lot." } ],
+  "rewrites": [ { "original": "I lost my keys and can't find them.", "sample": "I have lost my keys." } ],
+  "tags": ["tenses"]
+}
+```
+  En los ejemplos del patrón solo hacen falta `text` y `translation` (si pones `blank` y `answers`, se validan como siempre pero no se usan). No hacen falta `hint`, `distractors`, `patterns`, `synonyms`, `antonyms`, `related`, `ruby`. `translation` del concepto solo si es un elemento simple (pronombre, artículo) que quieras unir. Las listas son opcionales, pero cada una habilita un ejercicio: sin `commonMistakes` no hay «elegir la correcta» ni «corregir el error»; sin `questions` no hay «responder»; sin `rewrites` no hay «reescribir». El editor de conceptos también acepta ejemplos sin hueco cuando el tipo es `grammar_pattern`.
