@@ -1614,8 +1614,31 @@ const AI = (function(){
   function parseJson(text){
     const a = text.indexOf('{'), b = text.lastIndexOf('}');
     if(a<0 || b<=a) throw new Error('La respuesta no contiene JSON.');
-    try{ return JSON.parse(text.slice(a, b+1)); }
-    catch(e){ throw new Error('La respuesta no es un JSON válido.'); }
+    const raw = text.slice(a, b+1);
+    try{ return JSON.parse(raw); }
+    catch(e){
+      try{ return JSON.parse(repairJson(raw)); }
+      catch(e2){ throw new Error('La respuesta no es un JSON válido.'); }
+    }
+  }
+  // models sometimes leave raw line breaks or unescaped quotes inside strings, or a trailing comma: fix those, nothing else
+  function repairJson(t){
+    let out = '', inStr = false, esc = false;
+    for(let i=0;i<t.length;i++){
+      const ch = t[i];
+      if(!inStr){ out += ch; if(ch==='"') inStr = true; continue; }
+      if(esc){ out += ch; esc = false; continue; }
+      if(ch==='\\'){ out += ch; esc = true; continue; }
+      if(ch==='\n' || ch==='\r'){ out += ch==='\n' ? '\\n' : ''; continue; }
+      if(ch==='\t'){ out += '\\t'; continue; }
+      if(ch==='"'){
+        const nx = (t.slice(i+1).match(/^\s*(.)/)||[])[1];
+        if(nx===undefined || ',}]:'.includes(nx)){ out += ch; inStr = false; } else out += '\\"';   // a quote inside the text
+        continue;
+      }
+      out += ch;
+    }
+    return out.replace(/,\s*([}\]])/g, '$1');
   }
   const str = v => (typeof v==='string' ? v.trim() : '');
 
@@ -2004,7 +2027,12 @@ ${ctx ? '' : `- GRAMMAR: decide from the topic whether the lesson teaches gramma
   async function generatePart(o, ctx){
     let note = '', last = '';
     for(let attempt=0; attempt<2; attempt++){
-      const d = parseJson(await callGemini(lessonGenPrompt(o, note, ctx), 24000, { temp:0.7, task:'generate' }));
+      let d;
+      try{ d = parseJson(await callGemini(lessonGenPrompt(o, note, ctx), 24000, { temp:0.7, task:'generate' })); }
+      catch(e){
+        if(!/JSON/.test(e.message)) throw e;
+        last = e.message; note = 'it was not valid JSON. Return ONLY one valid JSON object; inside text values never use double quotes (use single quotes) and no line breaks.'; continue;
+      }
       const concepts = dedupeByExpression((Array.isArray(d.concepts) ? d.concepts : []).map(c=>cleanConcept(c, o.language, o.level)).filter(c=>c && c.examples.length>=2))
         .filter(c=>!ctx || !ctx.already.some(x=>Utils.looseNormalize(x)===Utils.looseNormalize(c.expression)));
       const need = Math.max(ctx ? 2 : 3, Math.ceil(o.count*0.6));
@@ -2148,7 +2176,12 @@ Return ONLY: {"concepts":[ ... ]} with one entry per item above, in the same ord
       const want = P.items.length + P.grammar.length, key = x=>Utils.looseNormalize(String(x).replace(/[…]|\.\.\./g,' '));
       let note = '', last = '', best = null;
       for(let attempt=0; attempt<2; attempt++){
-        const d = parseJson(await callGemini(courseLessonPrompt(P, note), 24000, { temp:0.5, task:'generate' }));
+        let d;
+        try{ d = parseJson(await callGemini(courseLessonPrompt(P, note), 24000, { temp:0.5, task:'generate' })); }
+        catch(e){
+          if(!/JSON/.test(e.message)) throw e;
+          last = e.message; note = 'it was not valid JSON. Return ONLY one valid JSON object; inside text values never use double quotes (use single quotes) and no line breaks.'; continue;
+        }
         const list = (Array.isArray(d.concepts) ? d.concepts : []).map(c=>cleanConcept(c, P.language, P.level)).filter(c=>c && c.examples.length>=2);
         const gl = list.filter(c=>c.type==='grammar_pattern'), rest = list.filter(c=>c.type!=='grammar_pattern');
         const concepts = [], missing = [];
