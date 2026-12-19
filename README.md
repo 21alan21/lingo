@@ -47,7 +47,7 @@ La clave `ai` (API key de Gemini, modelo y contador de uso) **no entra en ningú
 | Free production | Escribir una frase propia (sin calificar; opcionalmente corregida con IA) |
 | Read aloud | Leer una frase de ejemplo en voz alta; la IA transcribe y la app la compara con la frase (práctica, sin calificar; ver «Leer en voz alta») |
 
-La dificultad la fija la receta del nivel de la lección (qué tipos y cuántos de cada uno) y, en los repasos, la escalera de dificultad descrita arriba. Reglas generales:
+La dificultad la fija la escalera del nivel de la lección (qué peldaños usa) y, en los repasos, la escalera de dificultad descrita arriba. Reglas generales:
 
 - **Dos ejercicios seguidos del mismo concepto no son del mismo tipo** cuando hay alternativa en ese nivel, también en los reintentos tras un fallo.
 - **Cómo se eligen las opciones incorrectas.** Solo salen de conceptos del mismo idioma. Van primero los de `related` (los que de verdad se confunden con este), luego los del mismo tipo y después el resto. Nunca se usa como distractor un concepto listado en `synonyms` ni uno con el mismo `meaning`, porque sería también una respuesta válida.
@@ -81,22 +81,27 @@ La dificultad la fija la receta del nivel de la lección (qué tipos y cuántos 
 - **Moverte por las fichas:** Tab para llegar a una, Enter o espacio para colocarla o quitarla, y ← → para mover una ficha colocada.
 - Al terminar, `Enter` corrige. La corrección ignora mayúsculas, puntuación y espacios de más.
 
-### Recetas por nivel: qué ejercicios lleva una sesión
+### La escalera: qué ejercicios lleva una sesión
 
-Una sesión de lección es una **receta**: cuántos ejercicios de cada tipo lleva según el nivel de la lección (A1–C2), y cuántos conceptos. Reconocer es más fácil que producir, así que los niveles bajos meten **más conceptos** con **casi nada de escritura libre**, y los altos meten menos conceptos con mucha producción. Valores por defecto:
+Todos los conceptos suben **la misma escalera de 5 peldaños**, de reconocer a producir. Cada peldaño tiene **dos ejercicios** que entrenan lo mismo y el concepto recibe uno (se alternan entre conceptos y peldaños, así que ambos se usan):
 
-| Nivel | Conceptos | Ejercicios | Opción múltiple | Unir / ordenar | Escritura guiada | Escritura libre |
-|---|---|---|---|---|---|---|
-| A1 | 8 | 20 | 9 | 6 | 4 | 1 |
-| A2 | 8 | 25 | 9 | 6 | 8 | 2 |
-| B1 | 7 | 25 | 6 | 5 | 10 | 4 |
-| B2 | 6 | 25 | 5 | 4 | 10 | 6 |
-| C1 | 5 | 25 | 3 | 2 | 10 | 10 |
-| C2 | 5 | 25 | 3 | 1 | 9 | 12 |
+| Peldaño | Ejercicios |
+|---|---|
+| 1. Reconocer | significado con opciones · unir pares |
+| 2. Distinguir | hueco con opciones · elegir la frase correcta |
+| 3. Recuerdo guiado | ordenar la frase · audio de la palabra con opciones |
+| 4. Escribir | traducción → escribir la palabra · hueco escrito |
+| 5. Producir | escribir una oración · responder una pregunta |
 
-**Se controla en Settings → Lesson recipes**: una pestaña por nivel, un contador (− / +) por cada tipo de ejercicio, el total de la sesión, los conceptos por sesión y botones para volver a los valores por defecto (por nivel o todos). Lo cambiado se marca con un punto. Se guarda en el navegador (`meta.recipes`) y viaja en el backup.
+El **nivel** de la lección decide qué peldaños usa (y cuántos conceptos lleva la sesión): A1 usa 1-2-3-4, A2 1-2-4-5, B1 2-3-4-5, B2 2-4-5, C1 3-4-5 y C2 4-5-5. Conceptos por sesión: 8, 8, 7, 6, 5, 5. Si a un concepto le falta un dato para un ejercicio, usa el otro del peldaño; si ninguno se puede, se salta el peldaño (siempre recibe al menos 2 ejercicios).
 
-Cómo se arma una sesión: se expande la receta, se reparte entre los conceptos del lote (cada concepto recibe sus ejercicios **de fácil a difícil**, y el reparto es parejo), y las tarjetas de presentación siguen apareciendo de a poco (parejas con 2, 3, 4 ejercicios entre una pareja y otra). Si a un concepto le falta un dato que un tipo necesita (p. ej. traducción), ese ejercicio se **sustituye** por el tipo más parecido posible; los tipos aún no construidos se sustituyen igual y aparecen con "(soon)" en el editor. Un lote corto (los últimos conceptos de una lección) da una sesión proporcionalmente más corta. Los repasos espaciados (botón Review) dan **un ejercicio por concepto** y siempre de recuperación activa, pero la dificultad **sube con el intervalo** del concepto: con intervalo 1 (recién estudiado o tras un fallo) salen los más simples (completar escribiendo, dictado de una palabra); con 2 días, escribir la palabra desde la traducción o la definición; con 3-4, traducir o dictar una frase; con 5 o más, también corregir errores. Un fallo devuelve el intervalo a 1 y, con él, el repaso más simple. Dentro de cada escalón el azar usa los pesos de la receta del nivel; si un escalón no se puede construir para ese concepto, se usa el más cercano.
+**Gramática** (`grammar_pattern`) tiene su propia escalera: reconocer la forma (frase correcta / unir si es un elemento simple) → corregir el error → producir con una indicación (reescribir o responder) → frase propia. Usa 3 peldaños según el nivel.
+
+**Se controla en Settings → Lesson ladder**: una pestaña por nivel que muestra sus peldaños, «exercises per concept» (de 2 a 6; si es menos se omiten peldaños de en medio, si es más se añaden) y «concepts per session». Se guarda en el navegador (`meta.recipes`) y viaja en el backup. Los ajustes antiguos por tipo de ejercicio ya no se usan.
+
+**Repasos:** solo ejercicios **activos** (escribir o producir, nunca opción múltiple ni unir). El peldaño depende del intervalo del concepto y entre los dos ejercicios del peldaño se alterna según las veces que lo has repasado.
+
+Orden dentro de la sesión: se hace primero el peldaño más bajo pendiente entre los conceptos ya presentados, así que la sesión sube de reconocer a producir. Las tarjetas de presentación siguen apareciendo de a poco (parejas con 2, 3, 4 ejercicios entre una pareja y otra).
 
 #### Tipos de ejercicio disponibles
 
@@ -119,7 +124,7 @@ Home → **Free practice** abre un panel para practicar lo ya estudiado sin toca
 
 ## Estudio de una lección (por sesiones)
 
-Una lección se estudia en **sesiones de N conceptos** (N depende del nivel, ver la receta; configurable por nivel en Settings → Lesson recipes), así que una lección grande no se convierte en una sesión interminable. Las tarjetas de presentación van **en parejas**, y tras cada pareja vienen sus ejercicios antes de ver más tarjetas: con 5 conceptos nuevos el orden es 2 tarjetas → 2 ejercicios → 2 tarjetas → 3 ejercicios → 1 tarjeta → el resto de los ejercicios (después 4 y se queda en 4; `ReviewSession.INTRO_GROUP`). Funciona igual con cualquier tamaño de tanda: con 10 son 5 parejas, siempre poco a poco. Los primeros ejercicios después de cada pareja cubren esos conceptos recién vistos y el resto de los huecos retoma los conceptos anteriores de la misma lección que han tenido menos práctica. Solo se presentan los conceptos de la tanda actual que aún no has visto.
+Una lección se estudia en **sesiones de N conceptos** (N depende del nivel, ver la receta; configurable por nivel en Settings → Lesson ladder), así que una lección grande no se convierte en una sesión interminable. Las tarjetas de presentación van **en parejas**, y tras cada pareja vienen sus ejercicios antes de ver más tarjetas: con 5 conceptos nuevos el orden es 2 tarjetas → 2 ejercicios → 2 tarjetas → 3 ejercicios → 1 tarjeta → el resto de los ejercicios (después 4 y se queda en 4; `ReviewSession.INTRO_GROUP`). Funciona igual con cualquier tamaño de tanda: con 10 son 5 parejas, siempre poco a poco. Los primeros ejercicios después de cada pareja cubren esos conceptos recién vistos y el resto de los huecos retoma los conceptos anteriores de la misma lección que han tenido menos práctica. Solo se presentan los conceptos de la tanda actual que aún no has visto.
 
 - La app recuerda por dónde vas: la siguiente tanda toma los 5 primeros conceptos de la lección que aún no has estudiado, en el orden del archivo. Un concepto cuenta como estudiado cuando ha terminado sus ejercicios en una sesión.
 - Si quedan menos de 5 nuevos, la tanda se completa con repasos (los más atrasados o débiles). Cada uno lleva un solo ejercicio, elegido con la escalera de dificultad según su intervalo.
@@ -127,6 +132,7 @@ Una lección se estudia en **sesiones de N conceptos** (N depende del nivel, ver
 - Al terminar una tanda, el resumen ofrece **Next batch** mientras queden conceptos nuevos.
 - En el detalle de la lección ves el progreso (por ejemplo "5 of 12 studied · batch 2 of 3").
 - **Reanudar:** si dejas una lección a medias, el avance se guarda en este dispositivo (no se sincroniza con Drive) antes de cada ejercicio. Al volver a pulsar el botón de esa lección aparece «Continue / Start over». Se descarta al terminar la sesión o pasados 30 días.
+- **Orden de dificultad:** en una sesión, siempre toca primero el ejercicio pendiente más fácil de entre los conceptos ya presentados: reconocimiento (opción múltiple, unir, ordenar), luego escribir y al final producción libre. Solo las tarjetas nuevas rompen un poco la escalera, porque sus primeros ejercicios fáciles aparecen cuando se presentan. La práctica libre también sube de fácil a difícil.
 - Los conceptos nuevos solo entran por las lecciones. Los repasos (botón del banner de Home) incluyen únicamente conceptos que ya estudiaste y que están pendientes.
 
 ## Pantalla de inicio
@@ -264,7 +270,7 @@ Todo bajo demanda: nada se llama solo, ni al importar ni al abrir un ejercicio; 
 La petición sale directamente del navegador hacia la API de Gemini, y Settings muestra un contador de llamadas y tokens usados.
 
 ### Leer en voz alta
-Ejercicio de práctica (familia **Speaking** en las recetas, con 0 por defecto en todos los niveles: súbelo en Settings → recetas del nivel que quieras). Necesita micrófono y tu API key; sin ellos, sus huecos se cambian por otro ejercicio.
+Ejercicio de práctica disponible solo en la **práctica libre** (familia Speaking); no forma parte de la escalera de las lecciones. Necesita micrófono y tu API key.
 1. Ves una frase de ejemplo; puedes escucharla, grabarte (hasta 15 s) y pulsar **Check my reading**.
 2. El audio se envía a Gemini (modelo de la tarea «escuchar tu voz») **sin la frase objetivo**, para que transcriba lo que dijiste y no lo que esperaba oír. Devuelve solo la transcripción literal (se muestra como «Transcript (model)»). No se comenta nada sobre pausas, vacilaciones ni ritmo: quien aprende un idioma las tiene y no cuentan.
 3. La comparación con la frase la hace la app (se da por buena si coincide al menos el 80 %, lo importante es que se te entienda): marca las palabras que no coinciden (caracteres, en japonés/chino) y muestra «X de N».
@@ -363,9 +369,13 @@ Cada idioma se trabaja por separado: los repasos (diario, rápido, débiles, err
 - **Ordenar con audio:** la frase completa tiene prioridad; tocar una palabra mientras suena la frase no la corta.
 - Las definiciones se muestran en su propia línea, debajo de la instrucción.
 
+## «Mi respuesta también es válida» en escribir la palabra
+
+En «traducción → escribe la palabra», si una respuesta distinta es válida (p. ej. *hello* para «hola» cuando el concepto es *hi*), el botón «Mi respuesta también es válida» la guarda en el concepto y cuenta como correcta desde entonces. Funciona igual que en los otros ejercicios escritos, y «¿Por qué me equivoqué?» sugiere cuándo puede serlo.
+
 ## Gramática (`grammar_pattern`)
 Los conceptos de tipo `grammar_pattern` no se trabajan como el vocabulario. No hay que marcar nada: la app mira qué campos tiene el concepto.
-- **Ejercicios que reciben:** elegir la frase correcta y corregir el error (necesitan `commonMistakes`), reescribir (`rewrites`), responder usando el patrón (`questions`) y escribir una frase propia (siempre posible). Unir pares solo si el concepto es un elemento simple (hasta 3 palabras, sin fórmulas con `+`), como un pronombre, y tiene `translation`. No reciben definiciones, dictado de la palabra, huecos del propio patrón ni unir definiciones.
+- **Ejercicios que reciben:** elegir la frase correcta y corregir el error (necesitan `commonMistakes`), decirlo de otra forma con el patrón (`rewrites`: la `original` debe ser una oración correcta sin el patrón, nunca un error; si coincide con un error de `commonMistakes` se ignora), responder usando el patrón (`questions`) y escribir una frase propia (siempre posible). Unir pares solo si el concepto es un elemento simple (hasta 3 palabras, sin fórmulas con `+`), como un pronombre, y tiene `translation`. No reciben definiciones, dictado de la palabra, huecos del propio patrón ni unir definiciones.
 - **Cantidad:** de 2 a 3 ejercicios por sesión (no tantos como una palabra), del más fácil al más difícil. En repasos sube con el intervalo: elegir la correcta → corregir → reescribir/responder → frase propia. Las respuestas y reescrituras se evalúan exigiendo usar el patrón.
 - **Lecciones con gramática:** son las que contienen algún `grammar_pattern`; no hay campo ni casilla. Al crear una lección con IA, el tema decide: si trata de gramática, la IA incluye 1–3 patrones al principio y los ejemplos de todos los demás conceptos tienen que usar esos patrones (en algunos, el hueco es la parte gramatical). Si el tema es solo vocabulario, no incluye gramática. Un patrón generado debe traer al menos un error común y una pregunta o reescritura; si no, se reintenta.
 - **Campos en el JSON.** Un `grammar_pattern` usa una forma reducida; todo lo demás sobra:
@@ -384,3 +394,14 @@ Los conceptos de tipo `grammar_pattern` no se trabajan como el vocabulario. No h
 }
 ```
   En los ejemplos del patrón solo hacen falta `text` y `translation` (si pones `blank` y `answers`, se validan como siempre pero no se usan). No hacen falta `hint`, `distractors`, `patterns`, `synonyms`, `antonyms`, `related`, `ruby`. `translation` del concepto solo si es un elemento simple (pronombre, artículo) que quieras unir. Las listas son opcionales, pero cada una habilita un ejercicio: sin `commonMistakes` no hay «elegir la correcta» ni «corregir el error»; sin `questions` no hay «responder»; sin `rewrites` no hay «reescribir». El editor de conceptos también acepta ejemplos sin hueco cuando el tipo es `grammar_pattern`.
+
+## Lecciones grandes con IA
+El selector de conceptos llega a 30. Hasta 10 conceptos es una sola llamada a Gemini. Con más, la lección se escribe en partes de unos 8: la primera fija el título, los objetivos y los patrones de gramática; cada parte siguiente recibe la lista de lo ya escrito (para no repetir) y los patrones (para que sus ejemplos los usen). Si una parte posterior falla tras reintentar, se conserva lo ya generado y la vista previa avisa de cuántos conceptos faltan. Cada parte tarda lo que una generación normal.
+
+## Cursos (plan → lecciones)
+Pantalla `#/course` (botón «Course» en Home). Un curso es un archivo JSON con unidades → lecciones → lista cerrada de conceptos (palabras, expresiones, phrasal verbs, idioms) y los patrones de gramática que introduce cada lección. Formato: `{ "name", "language", "units":[{ "id":"u01", "title", "level", "focus", "lessons":[{ "id":"u01l1", "title", "grammar":["I am / you are"], "concepts":[{ "expression", "type", "sense" }] }] }] }`.
+- **Cargar:** el plano se guarda solo en este dispositivo (no se sincroniza). Lo que cuenta como «hecho» es que la lección exista en la biblioteca, así que el progreso sí viaja con Drive y sobrevive a volver a cargar el plano.
+- **Generar:** «Generate next lesson», «Next 5», «All remaining» o el botón de cada lección. Es una cola de una lección por vez (3 s entre llamadas) que se puede detener y reanudar; si hay un error (límite de uso, red) se detiene y el botón sigue desde ahí. «Regenerate» reescribe una lección.
+- **Cada lección se genera con una lista cerrada:** la IA escribe exactamente esos conceptos, en ese orden, con ejemplos que solo usan palabras de la lección y de las lecciones anteriores y solo las estructuras ya enseñadas. Los patrones de gramática salen como conceptos `grammar_pattern` y los ejemplos de la lección giran alrededor de ellos. Si la IA omite más del 20 % de los conceptos, se reintenta una vez y después se detiene con el aviso.
+- **Orden:** cada unidad es un módulo («01 · Hello, I am…») y las lecciones se ordenan según el plano aunque las generes en otro orden. Los IDs son estables (`crs_…`), así que regenerar no duplica nada.
+- **Lecciones incompletas:** en la pantalla Course, una lección escrita a la que le faltan conceptos del plano muestra «Missing n: …» en rojo y un botón **Complete** que pide a la IA solo los que faltan y los añade sin tocar el resto. Arriba hay «Complete n incomplete lessons» para hacerlo con todas. (Si borras a mano un concepto de una lección del curso, también aparecerá como faltante.)

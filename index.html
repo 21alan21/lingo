@@ -1974,7 +1974,7 @@ If the tapped text is not a real word of the target language, return an empty "t
   }],
   "commonMistakes": [0-2 of {"wrong": a full sentence with a mistake a ${native} speaker typically makes, "correct": the same sentence corrected}],
   "questions": [1-2 of {"question": a short open question in the target language that a learner can only answer naturally by using the expression, "sample": one model answer that uses it}],
-  "rewrites": [0-1 of {"original": a sentence in the target language that says something WITHOUT the expression, "sample": the same sentence rewritten with the expression, keeping its meaning}],
+  "rewrites": [0-1 of {"original": a correct, natural sentence in the target language that says something WITHOUT the expression (never a sentence with a mistake), "sample": the same sentence said another way using the expression, keeping its meaning}],
   "tags": [1-3 lowercase tags]
 }`;
 
@@ -2016,7 +2016,7 @@ RULES:
 - Pick the ${o.count} concepts that best serve the topic at that level. Mix types when it makes sense.
 ${ctx ? '' : `- GRAMMAR: decide from the topic whether the lesson teaches grammar. If it does, include one grammar_pattern concept per structure or variant (usually 1 to 3, counted within ${o.count}) and put them FIRST. If the topic is only vocabulary, expressions or situations, include no grammar_pattern concept at all.
 `}- When the lesson has grammar_pattern concepts, EVERY example sentence of the other concepts (vocabulary, expressions...) must also use one of those patterns, so the learner meets the pattern again and again in natural sentences; name the patterns in "description". In at least 2 of the 4 examples of such a concept the "blank" may be the grammatical element of the pattern (e.g. the auxiliary or the verb form) instead of the vocabulary item.
-- A grammar_pattern concept: "expression" is the formula; "meaning" explains the rule in simple target-language words (form, when to use it, one contrast with a similar structure); "meaningNative" explains it in ${native}; "translation" is a very short gloss in ${native}. Use ONLY this reduced shape for it: {"type":"grammar_pattern","expression","meaning","meaningNative","translation","level","examples":[4 of {"text","translation"}],"commonMistakes","questions","rewrites","tags"}; leave out "blank", "answers", "hint", "distractors", "patterns", "ruby" and everything else. Its 4 examples are short, clear sentences that use the pattern. It MUST have exactly 2 "commonMistakes" (typical errors of a ${native} speaker), 2 "questions" that can only be answered naturally with the pattern, and 2 "rewrites" whose "original" must be rewritten with the pattern. A pure grammar word such as a pronoun or an article may be a grammar_pattern too, with a simple "translation".
+- A grammar_pattern concept: "expression" is the formula; "meaning" explains the rule in simple target-language words (form, when to use it, one contrast with a similar structure); "meaningNative" explains it in ${native}; "translation" is a very short gloss in ${native}. Use ONLY this reduced shape for it: {"type":"grammar_pattern","expression","meaning","meaningNative","translation","level","examples":[4 of {"text","translation"}],"commonMistakes","questions","rewrites","tags"}; leave out "blank", "answers", "hint", "distractors", "patterns", "ruby" and everything else. Its 4 examples are short, clear sentences that use the pattern. It MUST have exactly 2 "commonMistakes" (typical errors of a ${native} speaker), 2 "questions" that can only be answered naturally with the pattern, and 2 "rewrites": each "original" is a CORRECT, natural sentence that does not use the pattern (never one with a mistake; mistakes belong in commonMistakes) and "sample" says the same thing with the pattern, so the learner thinks of an alternative way to say it. A pure grammar word such as a pronoun or an article may be a grammar_pattern too, with a simple "translation".
 - Every concept needs exactly 4 examples, each a different situation. Real, natural usage only.
 - "blank" MUST appear verbatim inside "text". A distractor must never also be correct.
 - Text values must never contain the double-quote character: write quoted speech and titles with single quotes ('like this'), and never put a line break inside a value.
@@ -2159,7 +2159,7 @@ ${levelGuide(P.level, native)}
 
 Write EXACTLY these concepts, in this order, using each "expression" exactly as given (the three dots "…" mark a frame the learner completes; leave them out of "expression" but use the frame in the examples):
 ${P.grammar.length ? P.grammar.map(g=>`G. [grammar_pattern] ${g}`).join('\n')+'\n' : ''}${items}
-ONLY the items marked [grammar_pattern] use the reduced shape below. Every other item, even one that looks like a structure (for example "the thing is" or "as soon as"), is NOT a grammar_pattern: write it with the full shape (blank, answers, distractors) and the type shown in its brackets. Items marked [grammar_pattern] are grammar structures: "expression" is a short formula for the structure, "meaning" explains the rule in very simple target-language words (form, when to use it, one contrast), "meaningNative" explains it in ${native}. For them use ONLY this reduced shape: {"type":"grammar_pattern","expression","meaning","meaningNative","translation","level","examples":[4 of {"text","translation"}],"commonMistakes":[exactly 2],"questions":[2],"rewrites":[2],"tags"}. Their "translation" is a very short gloss.
+ONLY the items marked [grammar_pattern] use the reduced shape below. Every other item, even one that looks like a structure (for example "the thing is" or "as soon as"), is NOT a grammar_pattern: write it with the full shape (blank, answers, distractors) and the type shown in its brackets. Items marked [grammar_pattern] are grammar structures: "expression" is a short formula for the structure, "meaning" explains the rule in very simple target-language words (form, when to use it, one contrast), "meaningNative" explains it in ${native}. For them use ONLY this reduced shape: {"type":"grammar_pattern","expression","meaning","meaningNative","translation","level","examples":[4 of {"text","translation"}],"commonMistakes":[exactly 2],"questions":[2],"rewrites":[2],"tags"}. Each rewrite "original" is a correct sentence without the pattern (never an error) and "sample" says the same with the pattern. Their "translation" is a very short gloss.
 Every other item uses this shape:
 ${CONCEPT_SHAPE(native, P.language)}
 
@@ -2275,18 +2275,34 @@ const Course = (function(){
   function flat(){ const out = []; if(course) course.units.forEach((u,ui)=>u.lessons.forEach((l,li)=>out.push({ u, l, ui, li }))); return out; }
   const isDone = l => !!Data.getLesson(lessonId(l));
   function counts(){ const f = flat(); return { total:f.length, done:f.filter(x=>isDone(x.l)).length }; }
-  function plan(idx){
+  const itemText = c => c.expression.replace(/\s*(…|\.\.\.)\s*$/,'').trim();
+  const itemId = c => 'crs_'+slugC(itemText(c))+(c.sense ? '_'+slugC(c.sense) : '');
+  const gramId = g => 'crs_g_'+slugC(g);
+  // what a written lesson lacks compared with the plan (an empty list when it is complete or not written yet)
+  function missingFor(l){
+    const les = Data.getLesson(lessonId(l)); if(!les) return { items:[], grammar:[] };
+    const have = new Set(les.conceptIds || []);
+    return { items:l.concepts.filter(c=>!have.has(itemId(c))), grammar:l.grammar.filter(g=>!have.has(gramId(g))) };
+  }
+  const incomplete = () => flat().map((x,i)=>({ i, m:missingFor(x.l) })).filter(x=>x.m.items.length || x.m.grammar.length);
+  function plan(idx, fill){
     const f = flat(), cur = f[idx], { u, l } = cur;
     const before = f.slice(0, idx), recent = before.slice(-60);                        // what the learner has met so far
     const known = []; recent.forEach(x=>x.l.concepts.forEach(c=>known.push(c.expression.replace(/[…]|\.\.\./g,'').trim()))); 
     const structures = []; before.forEach(x=>x.l.grammar.forEach(g=>structures.push(g))); cur.l.grammar.forEach(g=>structures.push(g));
     return { lessonId:lessonId(l), unitId:u.id, unitTitle:u.title, focus:u.focus, title:l.title, level:u.level, language:course.language,
-      moduleName:moduleName(u), grammar:l.grammar, items:l.concepts.map(c=>({ text:c.expression.replace(/\s*(…|\.\.\.)\s*$/,'').trim(), type:c.type, sense:c.sense })),
+      moduleName:moduleName(u), grammar:fill ? missingFor(l).grammar : l.grammar, items:(fill ? missingFor(l).items : l.concepts).map(c=>({ text:itemText(c), type:c.type, sense:c.sense })),
       known:Array.from(new Set(known)).slice(-260), structures:Array.from(new Set(structures)).slice(-40) };
   }
   function ordered(){ const f = flat(); Data.reorderCourse(course.language, course.units.map(moduleName), f.map(x=>lessonId(x.l))); }
-  async function generateOne(idx){
-    const r = await AI.generateCourseLesson(plan(idx));
+  async function generateOne(idx, fill){
+    const r = await AI.generateCourseLesson(plan(idx, fill));
+    if(fill){                                            // keep what the lesson already has and add the new concepts, in plan order
+      const l = flat()[idx].l, order = l.grammar.map(gramId).concat(l.concepts.map(itemId));
+      const old = (Data.getLesson(lessonId(l)).conceptIds || []).map(id=>Data.getConcept(id)).filter(Boolean);
+      const byId = new Map(old.map(c=>[c.id, c])); r.obj.concepts.forEach(c=>byId.set(c.id, c));
+      r.obj.concepts = Array.from(byId.values()).sort((a,b)=>{ const p = id=>{ const k = order.indexOf(id); return k<0 ? 1e9 : k; }; return p(a.id)-p(b.id); });
+    }
     const res = JSONImporter.install(r.obj, { origin:'ai' });
     if(!res.ok) throw new Error(res.errors.join(' '));
     ordered();
@@ -2294,18 +2310,18 @@ const Course = (function(){
     return r;
   }
   // generate the next `n` lessons that do not exist yet (n = 0: all of them). One at a time, stops on the first error.
-  async function runQueue(n, onTick, gap, only){
+  async function runQueue(n, onTick, gap, only, fill){
     if(run.on || !course) return;
     run.on = true; run.stop = false; run.error = ''; run.note = ''; run.done = 0;
     const f = flat();
-    const todo = (only!=null ? [only] : f.map((x,i)=>i).filter(i=>!isDone(f[i].l))).slice(0, n>0 ? n : 1e9);
+    const todo = (only!=null ? [only] : fill ? incomplete().map(x=>x.i) : f.map((x,i)=>i).filter(i=>!isDone(f[i].l))).slice(0, n>0 ? n : 1e9);
     run.total = todo.length;
     try{
       for(const idx of todo){
         if(run.stop) break;
         run.current = f[idx].l.title; if(onTick) onTick();
         try{
-          const r = await generateOne(idx);
+          const r = await generateOne(idx, !!fill);
           run.done++; if(r.missing.length) run.note = f[idx].l.title+': missing '+r.missing.slice(0,4).join(', ');
         }catch(e){ run.error = f[idx].l.title+': '+e.message; break; }
         if(onTick) onTick();
@@ -2313,7 +2329,7 @@ const Course = (function(){
       }
     } finally { run.on = false; run.current = null; if(onTick) onTick(); }
   }
-  return { get, load, clear, flat, counts, isDone, lessonId, runQueue, run, stop(){ run.stop = true; }, plan };
+  return { get, load, clear, flat, counts, isDone, lessonId, missingFor, incomplete, runQueue, run, stop(){ run.stop = true; }, plan };
 })();
 
 /* =========================================================
@@ -2672,28 +2688,48 @@ const Recipes = (function(){
   const GENERIC = ['mc_fill_options','mc_def_target','mc_correct_sentence','fill_typed','write_sentence'];
 
   function overrides(){ const m = Data.meta(); return (m.recipes && typeof m.recipes==='object') ? m.recipes : {}; }
-  function defaultsFor(level){
-    const i = LV.indexOf(Levels.band(level)), counts = {};
-    ORDER.forEach(id=>{ counts[id] = TYPES[id].defaults[i]; });
-    return { counts, batch:BATCH[LV[i]] };
+  /* THE LADDER. Every concept climbs the same five rungs; each rung has a pool of two exercises that train the same thing,
+     and the concept gets one of them (alternating between concepts and rungs so both get used). The level only decides
+     which rungs a lesson uses: beginners start at recognition, advanced levels skip it and end in production. */
+  const STAGES = [
+    ['mc_target_word','match_pairs'],               // 1 recognise the meaning
+    ['mc_fill_options','mc_correct_sentence'],      // 2 tell it apart in context
+    ['order_es_en','mc_audio_word'],                // 3 guided recall
+    ['word_native_target','fill_typed'],            // 4 write it
+    ['write_sentence','answer_question']            // 5 produce it
+  ];
+  const STAGE_NAMES = ['Recognise','Tell apart','Guided recall','Write it','Produce'];
+  // grammar patterns: recognise the form, correct it, produce it with a prompt, own sentence
+  const G_STAGES = [['mc_correct_sentence','match_pairs'],['error_correction'],['rewrite_sentence','answer_question'],['write_sentence']];
+  const G_NAMES = ['Recognise the form','Correct the error','Produce with a prompt','Own sentence'];
+  const WINDOW   = { A1:[0,1,2,3], A2:[0,1,3,4], B1:[1,2,3,4], B2:[1,3,4], C1:[2,3,4], C2:[3,4,4] };
+  const G_WINDOW = { A1:[0,1,3], A2:[0,1,3], B1:[1,2,3], B2:[1,2,3], C1:[1,2,3], C2:[1,2,3] };
+  function stageList(level, grammar){
+    const b = Levels.band(level), base = (grammar ? G_WINDOW : WINDOW)[b].slice(), n = (overrides()[b]||{}).n;
+    if(grammar || !(n>=2 && n<=6) || n===base.length) return base;
+    if(n<base.length) return Array.from({length:n}, (_,i)=>base[Math.round(i*(base.length-1)/(n-1))]);
+    const mean = base.reduce((a,x)=>a+x,0)/base.length, out = base.slice();
+    [0,1,2,3,4].filter(x=>!out.includes(x)).sort((a,b2)=>Math.abs(a-mean)-Math.abs(b2-mean)).forEach(x=>{ if(out.length<n) out.push(x); });
+    while(out.length<n) out.push(4);
+    return out.sort((a,b2)=>a-b2);
   }
+  function defaultsFor(level){ const i = LV.indexOf(Levels.band(level)); return { batch:BATCH[LV[i]], n:WINDOW[LV[i]].length }; }
   function get(level){
     const b = Levels.band(level), d = defaultsFor(b), o = overrides()[b] || {};
-    const counts = Object.assign({}, d.counts, o.counts || {});
-    const batch = (o.batch>=2 && o.batch<=15) ? o.batch : d.batch;
-    return { level:b, counts, batch, total:ORDER.reduce((n,id)=>n+(counts[id]||0),0) };
+    const batch = (o.batch>=2 && o.batch<=15) ? o.batch : d.batch, n = (o.n>=2 && o.n<=6) ? o.n : d.n;
+    return { level:b, batch, n, stages:stageList(b, false), total:stageList(b, false).length };
   }
-  function save(level, counts, batch){
+  function save(level, batch, n){
     const m = Data.meta(); m.recipes = m.recipes || {};
-    const d = defaultsFor(level), diff = {};
-    ORDER.forEach(id=>{ if(counts[id]!==d.counts[id]) diff[id] = counts[id]; });
-    if(!Object.keys(diff).length && batch===d.batch) delete m.recipes[level];
-    else m.recipes[level] = { counts:diff, batch };
+    const d = defaultsFor(level), o = {};
+    if(batch!==d.batch) o.batch = batch;
+    if(n!==d.n) o.n = n;
+    if(!Object.keys(o).length) delete m.recipes[level]; else m.recipes[level] = o;
     if(!Object.keys(m.recipes).length) delete m.recipes;
     Data.saveMeta();
   }
-  function setCount(level, id, n){ const r = get(level); r.counts[id] = Math.max(0, Math.min(12, n|0)); save(level, r.counts, r.batch); }
-  function setBatch(level, n){ const r = get(level); save(level, r.counts, Math.max(2, Math.min(15, n|0))); }
+  function setBatch(level, n){ const r = get(level); save(level, Math.max(2, Math.min(15, n|0)), r.n); }
+  function setSteps(level, n){ const r = get(level); save(level, r.batch, Math.max(2, Math.min(6, n|0))); }
   function reset(level){ const m = Data.meta(); if(level){ if(m.recipes) delete m.recipes[Levels.band(level)]; } else delete m.recipes; if(m.recipes && !Object.keys(m.recipes).length) delete m.recipes; Data.saveMeta(); }
 
   /* can this exercise kind be built for this concept? */
@@ -2735,7 +2771,7 @@ const Recipes = (function(){
       case 'dictation_word': return Exercise.typable(c);
       case 'def_to_word': return !!c.meaning && Exercise.typable(c);
       case 'answer_question': return (c.questions||[]).some(q=>q && q.question);
-      case 'rewrite_sentence': return (c.rewrites||[]).some(r=>r && r.original);
+      case 'rewrite_sentence': return Exercise.rewritesOf(c).length>0;
       case 'write_sentence': return true;
       case 'read_aloud': return Recorder.supported && AI.hasKey() && ex.some(e=>e && e.text && e.text.trim().length>=6);
     }
@@ -2747,31 +2783,20 @@ const Recipes = (function(){
     for(const x of chain){ if(TYPES[x] && TYPES[x].impl && feasible(x, c, all, strict)) return x; }
     return 'write_sentence';
   }
-  /* Turns a level's recipe into the exercises of one session: who does what, easiest first for each concept. */
+  /* Turns the ladder into the exercises of one session: every concept gets one exercise per rung of its level, easiest first. */
   function plan(level, queue, all){
-    const R = get(level), B = queue.length, out = {};
-    let slots = []; ORDER.forEach(id=>{ for(let i=0;i<(R.counts[id]||0);i++) slots.push(id); });
-    if(!slots.length) slots = ['mc_fill_options','write_sentence'];
-    const f = Math.min(1, B / R.batch);                           // a short batch (last concepts of a lesson) gets a proportionally shorter session
-    if(f<1){ const target = Math.max(2*B, Math.round(slots.length*f)); slots = Array.from({length:target}, (_,i)=>slots[Math.floor((i+0.5)*slots.length/target)]); }
-    if(slots.length<2*B) slots = Array.from({length:2*B}, (_,i)=>slots[Math.floor(i*slots.length/(2*B))]);
-    const byId = {}; queue.forEach(c=>{ byId[c.id] = c; out[c.id] = []; });
-    const ord = Utils.shuffle(queue.map(c=>c.id));
-    slots.forEach((sid,i)=>{ const c = byId[ord[i % B]]; out[c.id].push(resolve(sid, c, all)); });
-    // grammar concepts: the same number of exercises, spread over the kinds that can be built for them (easiest first)
-    queue.forEach(c=>{
-      if(!isGrammar(c) || !out[c.id].length) return;
-      const cand = GRAMMAR_ORDER.filter(id=>TYPES[id].impl && feasible(id, c, all, true));
-      if(!cand.length) return;
-      const n = Math.min(out[c.id].length, cand.length===1 ? 2 : 3);       // a pattern needs a few good exercises, not as many as a word
-      let pick = [];
-      if(n<=cand.length){ for(let i=0;i<n;i++) pick.push(cand[Math.floor((i+0.5)*cand.length/n)]); }
-      else { pick = cand.slice(); const tail = cand.slice(-2); for(let i=0;i<n-cand.length;i++) pick.push(tail[i % tail.length]); }
-      out[c.id] = pick;
+    const out = {};
+    queue.forEach((c,qi)=>{
+      const grammar = isGrammar(c), pools = grammar ? G_STAGES : STAGES, chosen = [];
+      stageList(level, grammar).forEach((st,k)=>{
+        const pool = pools[st], first = (qi+k) % pool.length;                 // the two exercises of a rung alternate between concepts and rungs
+        const pick = pool.map((_,j)=>pool[(first+j)%pool.length]).find(id=>!chosen.includes(id) && TYPES[id].impl && feasible(id, c, all));
+        if(pick) chosen.push(pick);
+      });
+      // a concept always gets at least two exercises, even if the data it has cannot build its rungs
+      ['fill_typed','write_sentence'].forEach(id=>{ if(chosen.length<2 && !chosen.includes(id) && feasible(id, c, all)) chosen.push(id); });
+      out[c.id] = chosen;
     });
-    // reading aloud is practice and is never graded: a concept must keep at least one graded exercise
-    queue.forEach(c=>{ if(out[c.id].length && out[c.id].every(id=>TYPES[id].fam==='speak')) out[c.id][out[c.id].length-1] = resolve('fill_typed', c, all); });
-    queue.forEach(c=>out[c.id].sort((a,b)=>TYPES[a].rank-TYPES[b].rank));
     return out;
   }
   /* spaced reviews: one exercise per concept, drawn from the concept's own level recipe */
@@ -2789,29 +2814,26 @@ const Recipes = (function(){
     ['error_correction','translate_sentence','dictation_sentence']        // interval 5 and up
   ];
   const GRAMMAR_LADDER = [
-    ['mc_correct_sentence'],                                              // interval 1: recognise the right form
-    ['error_correction'],                                                 // interval 2
+    ['error_correction'],                                                 // interval 1: correct the error (reviews are always active)
+    ['error_correction','rewrite_sentence'],                              // interval 2
     ['rewrite_sentence','answer_question'],                               // interval 3-4: produce it with a prompt
     ['write_sentence','answer_question','rewrite_sentence']               // interval 5 and up: own sentence
   ];
   const rungFor = srs => { const d = srs ? (srs.interval||1) : 1; return d<=1 ? 0 : d<=2 ? 1 : d<=4 ? 2 : 3; };
   function sampleForReview(c, srs, all, avoid){
-    const counts = get(c.level).counts;
-    const pick = ids => { const w = []; ids.forEach(id=>{ const n = (counts[id]||0)+1; for(let i=0;i<n;i++) w.push(id); }); return w[Math.floor(Math.random()*w.length)]; };
     const ok = id => TYPES[id].impl && feasible(id, c, all);
-    const r0 = rungFor(srs), LAD = isGrammar(c) ? GRAMMAR_LADDER : LADDER;
+    const r0 = rungFor(srs), LAD = isGrammar(c) ? GRAMMAR_LADDER : LADDER, rep0 = srs ? (srs.repetitions||0) : 0;
     for(const r of [r0, r0-1, r0+1, r0-2, r0+2, r0-3, r0+3]){      // this concept's rung, else the nearest one (easier first) that can be built for it
       if(r<0 || r>=LAD.length) continue;
       let ids = LAD[r].filter(ok);
       if(avoid && ids.length>1) ids = ids.filter(id=>id!==avoid);
-      if(ids.length) return pick(ids);
+      if(ids.length) return ids[rep0 % ids.length];                  // alternates between the exercises of the rung
     }
-    let ids = ORDER.filter(id=>counts[id]>0 && TYPES[id].impl && feasible(id, c, all) && ((TYPES[id].fam!=='free' && TYPES[id].fam!=='speak') || (TYPES[id].fam==='free' && srs && srs.repetitions>=3)));
+    let ids = RECALL_ALL.filter(ok);                                  // never a passive exercise in a review
     if(avoid && ids.length>1) ids = ids.filter(id=>id!==avoid);
-    if(!ids.length) return resolve('mc_fill_options', c, all);
-    return pick(ids);
+    return ids.length ? ids[rep0 % ids.length] : 'write_sentence';
   }
-  return { LV, FAMS, ORDER, TYPES, isGrammar, get, defaultsFor, setCount, setBatch, reset, feasible, resolve, plan, sampleForReview, isRecall, RECALL };
+  return { LV, FAMS, ORDER, TYPES, isGrammar, get, defaultsFor, setBatch, setSteps, reset, STAGES, STAGE_NAMES, G_STAGES, G_NAMES, stageList, feasible, resolve, plan, sampleForReview, isRecall, RECALL };
 })();
 
 /* =========================================================
@@ -2989,6 +3011,11 @@ const Exercise = {
   ACCEPTABLE: ['fill_blank','word_order','dictation','error_correction','translate','word_write'],
   // an expression short and plain enough to be typed from a clue (no formulas, gaps or placeholders)
   typable(c){ const x = String(c.expression||'').trim(); return !!x && x.split(/\s+/).length<=4 && !/[()+\/…]|\.\.\./.test(x) && c.type!=='grammar_pattern' && c.type!=='sentence_pattern'; },
+  // A rewrite only makes sense from a correct sentence: an "original" that is one of the concept's own mistakes is not a valid prompt.
+  rewritesOf(c){
+    const n = Utils.looseNormalize, bad = (c.commonMistakes||[]).map(m=>m && n(m.wrong||'')).filter(Boolean);
+    return (c.rewrites||[]).filter(r=>r && r.original && !bad.includes(n(r.original)));
+  },
   accepted(raw, type){ const a = raw && raw.accepted && raw.accepted[type]; return Array.isArray(a) ? a.filter(x=>typeof x==='string' && x.trim()) : []; },
   // other concepts of the same language that have a usable, distinct value in `field` (for matching activities)
   // Order of preference: words already seen in this lesson, words already seen elsewhere, then (only if needed) unseen ones.
@@ -3047,7 +3074,7 @@ const Exercise = {
           match_word_audio:'Match each word with its recording.', match_target_def:'Match each word with its definition.' }[v];
         return base('match', { prompt:label, pairs, matchLabel:label, answers:pairs.map(x=>x.left+' = '+(x.leftAudio ? '🔊' : x.right)), support: (v==='match_target_def'||v==='match_word_audio') ? undefined : 'native' });
       }
-      case 'word_native_target': return concept.translation ? base('word_write', { kind:'native', prompt:concept.translation, answers:[E], support:'native' }) : null;
+      case 'word_native_target': return concept.translation ? base('word_write', { kind:'native', prompt:concept.translation, answers:[E].concat(Exercise.accepted(concept,'word_write')), raw:concept, support:'native' }) : null;
       case 'dictation_word': return base('word_write', { kind:'audio', audioText:E, answers:[E] });
       case 'def_to_word': {
         if(!concept.meaning) return null;
@@ -3064,8 +3091,8 @@ const Exercise = {
         return base('production', { prompt:q.question, hintLine:'Answer the question in your own words.', answerOnly:true, reference:q.sample||'', task:'The learner was asked this question and had to answer it: "'+q.question+'"' });
       }
       case 'rewrite_sentence': {
-        const r = Exercise.pickFresh((concept.rewrites||[]).filter(x=>x&&x.original), bucket('rw:'+concept.id), null); if(!r) return null;
-        return base('production', { prompt:r.original, hintLine: concept.type==='grammar_pattern' ? `Rewrite it keeping the meaning, using this pattern: ${E}` : `Rewrite it keeping the meaning, using "${E}".`, reference:r.sample||'', task:'The learner had to rewrite this sentence, keeping its meaning, and use the concept: "'+r.original+'"' });
+        const r = Exercise.pickFresh(Exercise.rewritesOf(concept), bucket('rw:'+concept.id), null); if(!r) return null;
+        return base('production', { prompt:r.original, hintLine: concept.type==='grammar_pattern' ? `Say it another way, keeping the meaning, using this pattern: ${E}` : `Rewrite it keeping the meaning, using "${E}".`, reference:r.sample||'', task:'The learner had to rewrite this sentence, keeping its meaning, and use the concept: "'+r.original+'"' });
       }
       case 'order_es_en': case 'order_audio_en': {
         const min = opts.minWords || 4;
@@ -3204,7 +3231,7 @@ const ReviewSession = {
     const groups = [];
     for(let i=0;i<newIds.length;i+=this.INTRO_GROUP) groups.push(newIds.slice(i, i+this.INTRO_GROUP));
     const introduced = new Set();
-    let gi = 0, sinceIntro = 0, needGap = 0, pendingCards = [], mustCover = [];
+    let gi = 0, sinceIntro = 0, needGap = 0, pendingCards = [], mustCover = [], lastPick = null;
 
     // Each concept has its own easy→hard attempt sequence; the concepts are randomly interleaved
     // (never their own internal order) so the next word is unpredictable.
@@ -3214,6 +3241,7 @@ const ReviewSession = {
     const recipePlan = freshQ.length ? Recipes.plan(lessonLevel, freshQ, all0) : null;   // already-studied concepts get one review exercise (the ladder)
     const taken = {};
     queue.forEach(c=>{ perConceptSteps[c.id] = (recipePlan && recipePlan[c.id]) ? recipePlan[c.id].slice() : [null]; });
+    const plannedLen = {}; queue.forEach(c=>{ plannedLen[c.id] = perConceptSteps[c.id].length; });
     const activeIds = queue.map(c=>c.id);
     const steps = [];
     const poolNow = ()=>activeIds.filter(id=>perConceptSteps[id].length && (!isNew.has(id) || introduced.has(id)));
@@ -3228,12 +3256,13 @@ const ReviewSession = {
       }
       if(!pool.length) break;
       const fresh = mustCover.filter(id=>pool.includes(id));         // first, one exercise for each card just shown
-      let from = fresh;
-      if(!from.length){                                               // otherwise revisit what has had the fewest exercises so far (earlier cards included)
-        const most = Math.max.apply(null, pool.map(id=>perConceptSteps[id].length));
-        from = pool.filter(id=>perConceptSteps[id].length===most);
-      }
-      const pick = from[Math.floor(Math.random()*from.length)];
+      const diff = id => (taken[id]||0) / (plannedLen[id]||1);       // rung reached so far, as a fraction of this concept's plan
+      let from = fresh.length ? fresh : pool;                         // the cards just shown get their exercise first; then the easiest one pending anywhere: recognition first, production last
+      const low = Math.min.apply(null, from.map(diff));
+      from = from.filter(id=>diff(id)===low);
+      const other = from.filter(id=>id!==lastPick);                   // not the same concept twice in a row when there is a choice
+      if(other.length) from = other;
+      const pick = from[Math.floor(Math.random()*from.length)]; lastPick = pick;
       mustCover = mustCover.filter(id=>id!==pick);
       const step = { conceptId:pick, recipe:perConceptSteps[pick].shift(), attemptIndex:(taken[pick] = (taken[pick]||0)+1) - 1 };
       if(pendingCards.length){ step.cards = pendingCards; pendingCards = []; }
@@ -3269,7 +3298,7 @@ const ReviewSession = {
     if(!usable.length) return { ok:false, reason: pool.length ? 'Your concepts cannot do those exercises. Pick other kinds.' : (o.weakOnly ? 'No weak concepts right now. Try "All I have studied".' : 'Study a lesson first: practice uses concepts you have already studied.') };
     const size = Math.max(3, Math.min(30, o.size||10));
     const use = {}, steps = [], byId = {}; let last = null;
-    const order = Utils.shuffle(usable.slice());
+    const order = usable.slice().sort((a,b)=>Recipes.TYPES[a].rank-Recipes.TYPES[b].rank);   // easiest kinds first
     for(let i=0;i<size;i++){
       const k = order[i % order.length];
       const least = Math.min.apply(null, eligible[k].map(c=>use[c.id]||0));
@@ -3278,6 +3307,7 @@ const ReviewSession = {
       const c = o.weakOnly ? c0[Math.floor(Math.random()*Math.min(3, c0.length))] : c0[Math.floor(Math.random()*c0.length)];
       byId[c.id] = c; steps.push({ conceptId:c.id, recipe:k, attemptIndex:use[c.id]||0 }); use[c.id] = (use[c.id]||0)+1; last = c.id;
     }
+    steps.sort((x,y)=>Recipes.TYPES[x.recipe].rank-Recipes.TYPES[y.recipe].rank);   // practice also climbs from recognition to production
     this.state = {
       mode:'practice', free:true, practiceOpts:{ kinds:kinds.slice(), weakOnly:!!o.weakOnly, size }, lessonId:null,
       conceptsById:byId, introQueue:[], steps, stepIndex:0, correctCount:0,
@@ -3796,7 +3826,7 @@ function viewCourse(){
       <p id="courseMsg" class="faint"></p>
     </div>`;
   const n = Course.counts(), cfgOk = AI.hasKey();
-  const f = Course.flat(), nextIdx = f.findIndex(x=>!Course.isDone(x.l));
+  const f = Course.flat(), nextIdx = f.findIndex(x=>!Course.isDone(x.l)), inc = Course.incomplete();
   const bar = `<div style="margin:8px 0;height:8px;border-radius:4px;background:var(--line,#ddd);overflow:hidden;"><div style="height:100%;background:var(--accent,#4f46e5);width:${n.total?Math.round(100*n.done/n.total):0}%"></div></div>`;
   const ctl = run.on
     ? `<div class="btn-row"><span class="muted">Writing “${e(run.current||'')}”… (${run.done+1} of ${run.total})</span><button class="btn secondary" data-action="course-stop">Stop after this lesson</button></div>`
@@ -3804,13 +3834,15 @@ function viewCourse(){
         <button class="btn" data-action="course-run" data-n="1" ${(!cfgOk||nextIdx<0)?'disabled':''}>Generate next lesson</button>
         <button class="btn secondary" data-action="course-run" data-n="5" ${(!cfgOk||nextIdx<0)?'disabled':''}>Next 5</button>
         <button class="btn secondary" data-action="course-run" data-n="0" ${(!cfgOk||nextIdx<0)?'disabled':''}>All remaining</button>
+        ${inc.length ? `<button class="btn secondary" data-action="course-run" data-n="0" data-fill="1" ${cfgOk?'':'disabled'}>Complete ${inc.length} incomplete lesson${inc.length===1?'':'s'}</button>` : ''}
       </div>`;
   let lastU = -1, html = '';
   f.forEach((x, i)=>{
     if(x.ui!==lastU){ if(lastU>=0) html += '</div>'; lastU = x.ui; html += `<div class="card" style="margin-top:12px;"><h3 style="margin:0 0 4px;">${e(x.u.id.replace(/^u/,''))} · ${e(x.u.title)} <span class="pill">${e(x.u.level)}</span></h3><div class="faint" style="margin-bottom:6px;">${e(x.u.focus)}</div>`; }
-    const done = Course.isDone(x.l), g = x.l.grammar.length;
+    const done = Course.isDone(x.l), g = x.l.grammar.length, mi = done ? Course.missingFor(x.l) : { items:[], grammar:[] }, miss = mi.items.map(c=>c.expression.replace(/\s*(…|\.\.\.)\s*$/,'')).concat(mi.grammar);
     html += `<div class="mod-row" style="display:flex;align-items:center;gap:8px;"><span style="width:1.2em;">${done?'✓':'○'}</span>
-      <span style="flex:1;min-width:0;">${done ? `<a href="#/lessons/${e(Course.lessonId(x.l))}">${e(x.l.title)}</a>` : e(x.l.title)} <span class="faint">· ${x.l.concepts.length}${g?' + '+g+' grammar':''}</span></span>
+      <span style="flex:1;min-width:0;">${done ? `<a href="#/lessons/${e(Course.lessonId(x.l))}">${e(x.l.title)}</a>` : e(x.l.title)} <span class="faint">· ${x.l.concepts.length}${g?' + '+g+' grammar':''}</span>${miss.length ? `<br><span style="color:var(--bad,#b3261e);font-size:.9em;">Missing ${miss.length}: ${e(miss.join(', '))}</span>` : ''}</span>
+      ${miss.length ? `<button class="btn secondary" data-action="course-run" data-n="1" data-idx="${i}" data-fill="1" ${(run.on||!cfgOk)?'disabled':''}>Complete</button>` : ''}
       <button class="btn ghost" data-action="course-run" data-n="1" data-idx="${i}" ${(run.on||!cfgOk)?'disabled':''}>${done?'Regenerate':'Generate'}</button></div>`;
   });
   if(lastU>=0) html += '</div>';
@@ -4447,8 +4479,8 @@ function viewSettings(){
       <div class="btn-row"><button class="btn ghost" data-action="open-reset" data-id="all">${ic('reset')}Reset progress of all lessons</button></div>
     </div>
     <div class="card">
-      <h2>Lesson recipes</h2>
-      <p class="faint">What a lesson session is made of, per level: how many exercises of each kind, and how many concepts. Beginners recognise a lot and write little; advanced levels the opposite. Counts are per session; a short last batch gets a proportionally shorter session.</p>
+      <h2>Lesson ladder</h2>
+      <p class="faint">Every concept climbs the same ladder, from recognising to producing. Each rung has two exercises that train the same thing and the concept gets one of them. The level decides which rungs a lesson uses: beginners start with recognition, advanced levels skip it and end in production. Reviews always use active exercises (typing or producing).</p>
       <div id="recipeEditor">${recipeEditorHtml()}</div>
     </div>
   </div>`;
@@ -4459,19 +4491,13 @@ function viewSettings(){
 let recipeLevel = 'B2';
 function recipeEditorHtml(){
   const R = Recipes.get(recipeLevel), D = Recipes.defaultsFor(recipeLevel), e = Utils.escapeHtml;
-  const changedAny = Recipes.ORDER.some(id=>R.counts[id]!==D.counts[id]) || R.batch!==D.batch;
+  const changedAny = R.batch!==D.batch || R.n!==D.n;
+  const lab = id => Recipes.TYPES[id].label;
   return `
     <div class="tagset" style="margin:8px 0 4px;">${Recipes.LV.map(l=>`<button class="pill ${l===recipeLevel?'indigo':''}" data-action="recipe-level" data-level="${l}">${l}</button>`).join('')}</div>
-    ${Recipes.FAMS.map(([fam,label])=>{
-      const ids = Recipes.ORDER.filter(id=>Recipes.TYPES[id].fam===fam);
-      const sub = ids.reduce((n,id)=>n+(R.counts[id]||0),0);
-      return `<h3 class="rc-fam">${e(label)} <span class="faint">· ${sub}</span></h3>${ids.map(id=>{
-        const t = Recipes.TYPES[id], n = R.counts[id]||0, ch = n!==D.counts[id];
-        return `<div class="rc-row"><span class="rc-label${n?'':' rc-zero'}">${e(t.label)}${t.impl ? '' : ' <span class="faint" title="Not built yet: its slots use the closest kind for now">(soon)</span>'}${ch ? ' <span class="rc-dot" title="Changed from the default">•</span>' : ''}</span>
-          <span class="rc-ctl"><button class="btn ghost" data-action="recipe-dec" data-id="${id}" aria-label="Fewer">−</button><span class="rc-n">${n}</span><button class="btn ghost" data-action="recipe-inc" data-id="${id}" aria-label="More">+</button></span></div>`;
-      }).join('')}`;
-    }).join('')}
-    <div class="rc-total"><strong>${R.total}</strong> exercises per session · <label style="display:inline;font-weight:400;">concepts per session <input type="number" id="recipeBatch" min="2" max="15" value="${R.batch}" style="width:70px;display:inline-block;"></label></div>
+    <ol class="rc-ladder" style="margin:8px 0 4px;padding-left:20px;">${R.stages.map(st=>`<li style="margin-bottom:6px;"><strong>${e(Recipes.STAGE_NAMES[st])}</strong><br><span class="faint">${Recipes.STAGES[st].map(id=>e(lab(id))).join('  ·  ')}</span></li>`).join('')}</ol>
+    <div class="rc-total"><label style="display:inline;font-weight:400;">exercises per concept <select id="recipeSteps" style="width:auto;display:inline-block;">${[2,3,4,5,6].map(n=>`<option value="${n}"${n===R.n?' selected':''}>${n}${n===D.n?' (auto)':''}</option>`).join('')}</select></label> ·
+      <label style="display:inline;font-weight:400;">concepts per session <input type="number" id="recipeBatch" min="2" max="15" value="${R.batch}" style="width:70px;display:inline-block;"></label></div>
     <div class="btn-row" style="margin-top:10px;"><button class="btn ghost" data-action="recipe-reset" ${changedAny?'':'disabled'}>${ic('reset')}Reset ${recipeLevel}</button><button class="btn ghost" data-action="recipe-reset-all">${ic('reset')}Reset all levels</button></div>`;
 }
 function refreshRecipeEditor(){ const h = document.getElementById('recipeEditor'); if(h) h.innerHTML = recipeEditorHtml(); }
@@ -5389,7 +5415,7 @@ document.addEventListener('click', e=>{
   }
   else if(action==='course-run'){
     const idx = el.dataset.idx!=null ? +el.dataset.idx : null, tick = ()=>{ if(/^#\/course/.test(location.hash)) render(); };
-    Course.runQueue(+el.dataset.n, tick, 3000, idx);
+    Course.runQueue(+el.dataset.n, tick, 3000, idx, !!el.dataset.fill);
     tick();
   }
   else if(action==='course-stop'){ Course.stop(); render(); }
@@ -5418,9 +5444,6 @@ document.addEventListener('click', e=>{
   else if(action==='set-home-lang'){ try{ localStorage.setItem('lf:homeLang', el.dataset.lang); }catch(err){} render(); }
   else if(action==='open-reset'){ openModal(resetModalHtml(el.dataset.id)); }
   else if(action==='recipe-level'){ recipeLevel = el.dataset.level; refreshRecipeEditor(); }
-  else if(action==='recipe-inc' || action==='recipe-dec'){
-    const r = Recipes.get(recipeLevel); Recipes.setCount(recipeLevel, el.dataset.id, (r.counts[el.dataset.id]||0) + (action==='recipe-inc' ? 1 : -1)); refreshRecipeEditor();
-  }
   else if(action==='recipe-reset'){ Recipes.reset(recipeLevel); refreshRecipeEditor(); }
   else if(action==='recipe-reset-all'){ Recipes.reset(null); refreshRecipeEditor(); }
   else if(action==='edit-lesson'){ const l = Data.getLesson(el.dataset.id); if(l){ openModal(lessonEditorHtml(l)); wireLessonEditor(); } }
@@ -5922,6 +5945,7 @@ function wireAddConceptModal(){
    textarea (production exercises) so it doesn't fight multi-line input. */
 document.addEventListener('change', e=>{
   if(e.target && e.target.id==='recipeBatch'){ Recipes.setBatch(recipeLevel, parseInt(e.target.value)||5); refreshRecipeEditor(); }
+  if(e.target && e.target.id==='recipeSteps'){ Recipes.setSteps(recipeLevel, parseInt(e.target.value)||4); refreshRecipeEditor(); }
 });
 document.addEventListener('keydown', e=>{
   if(e.key!=='Enter') return;
