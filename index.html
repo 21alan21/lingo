@@ -2019,6 +2019,7 @@ ${ctx ? '' : `- GRAMMAR: decide from the topic whether the lesson teaches gramma
 - A grammar_pattern concept: "expression" is the formula; "meaning" explains the rule in simple target-language words (form, when to use it, one contrast with a similar structure); "meaningNative" explains it in ${native}; "translation" is a very short gloss in ${native}. Use ONLY this reduced shape for it: {"type":"grammar_pattern","expression","meaning","meaningNative","translation","level","examples":[4 of {"text","translation"}],"commonMistakes","questions","rewrites","tags"}; leave out "blank", "answers", "hint", "distractors", "patterns", "ruby" and everything else. Its 4 examples are short, clear sentences that use the pattern. It MUST have exactly 2 "commonMistakes" (typical errors of a ${native} speaker), 2 "questions" that can only be answered naturally with the pattern, and 2 "rewrites" whose "original" must be rewritten with the pattern. A pure grammar word such as a pronoun or an article may be a grammar_pattern too, with a simple "translation".
 - Every concept needs exactly 4 examples, each a different situation. Real, natural usage only.
 - "blank" MUST appear verbatim inside "text". A distractor must never also be correct.
+- Text values must never contain the double-quote character: write quoted speech and titles with single quotes ('like this'), and never put a line break inside a value.
 - Only the explanation-type fields (objectives, translation, translations) are in ${native}; everything else is in the target language.${retryNote ? '\n\nYour previous answer was rejected: '+retryNote+' Fix this.' : ''}`;
   }
   // One call writes at most ~10 concepts reliably. Bigger lessons are written in parts of 8: the first part also
@@ -2097,7 +2098,8 @@ plus an optional "note": one short sentence in ${native} on nuance or register.
 RULES:
 - "expression" is the dictionary form (put off, not putting off).
 - Each item has exactly 3 examples. The FIRST example uses the sentence of the learner's text that contains the item, copied exactly as written (if the text is a fragment, copy the fragment); its "blank" is the exact form as it appears there. The other two are new sentences in different situations.
-- "blank" MUST appear verbatim inside "text". A distractor must never also be correct.`;
+- "blank" MUST appear verbatim inside "text". A distractor must never also be correct.
+- Text values must never contain the double-quote character: write quoted speech and titles with single quotes ('like this'), and never put a line break inside a value.`;
   }
   async function reviewLesson(lessonId){
     if(pending.review) throw new Error('Ya se está revisando.');
@@ -2157,7 +2159,7 @@ ${levelGuide(P.level, native)}
 
 Write EXACTLY these concepts, in this order, using each "expression" exactly as given (the three dots "…" mark a frame the learner completes; leave them out of "expression" but use the frame in the examples):
 ${P.grammar.length ? P.grammar.map(g=>`G. [grammar_pattern] ${g}`).join('\n')+'\n' : ''}${items}
-Items marked [grammar_pattern] are grammar structures: "expression" is a short formula for the structure, "meaning" explains the rule in very simple target-language words (form, when to use it, one contrast), "meaningNative" explains it in ${native}. For them use ONLY this reduced shape: {"type":"grammar_pattern","expression","meaning","meaningNative","translation","level","examples":[4 of {"text","translation"}],"commonMistakes":[exactly 2],"questions":[2],"rewrites":[2],"tags"}. Their "translation" is a very short gloss.
+ONLY the items marked [grammar_pattern] use the reduced shape below. Every other item, even one that looks like a structure (for example "the thing is" or "as soon as"), is NOT a grammar_pattern: write it with the full shape (blank, answers, distractors) and the type shown in its brackets. Items marked [grammar_pattern] are grammar structures: "expression" is a short formula for the structure, "meaning" explains the rule in very simple target-language words (form, when to use it, one contrast), "meaningNative" explains it in ${native}. For them use ONLY this reduced shape: {"type":"grammar_pattern","expression","meaning","meaningNative","translation","level","examples":[4 of {"text","translation"}],"commonMistakes":[exactly 2],"questions":[2],"rewrites":[2],"tags"}. Their "translation" is a very short gloss.
 Every other item uses this shape:
 ${CONCEPT_SHAPE(native, P.language)}
 
@@ -2166,6 +2168,7 @@ PEDAGOGY, this matters most:
 - Grammar: use ONLY the structures already taught: ${P.structures.length ? P.structures.join(' | ') : '(none)'}. If the lesson introduces a structure, build the examples of this lesson around it${P.grammar.length ? ' ('+P.grammar.join(' | ')+')' : ''}.
 - Every concept has exactly 4 examples in different, realistic situations; a word or expression is never explained with another new word.
 - "blank" MUST appear verbatim inside "text". A distractor must never also be correct.
+- Text values must never contain the double-quote character: write quoted speech and titles with single quotes ('like this'), and never put a line break inside a value.
 - Only the explanation-type fields (translation, meaningNative, translations) are in ${native}; everything else is in ${languageLabel(P.language)}.
 Return ONLY: {"concepts":[ ... ]} with one entry per item above, in the same order.${note ? '\n\nYour previous answer was rejected: '+note+' Fix this.' : ''}`;
   }
@@ -2173,32 +2176,48 @@ Return ONLY: {"concepts":[ ... ]} with one entry per item above, in the same ord
     if(pending.genCourse) throw new Error('Ya se está generando.');
     pending.genCourse = true;
     try{
-      const want = P.items.length + P.grammar.length, key = x=>Utils.looseNormalize(String(x).replace(/[…]|\.\.\./g,' '));
-      let note = '', last = '', best = null;
-      for(let attempt=0; attempt<2; attempt++){
+      const key = x=>Utils.looseNormalize(String(x).replace(/[…]|\.\.\./g,' '));
+      // one call: returns the concepts that match the requested items, and the items that did not come back
+      async function once(Q, note){
         let d;
-        try{ d = parseJson(await callGemini(courseLessonPrompt(P, note), 24000, { temp:0.5, task:'generate' })); }
+        try{ d = parseJson(await callGemini(courseLessonPrompt(Q, note), 24000, { temp:0.5, task:'generate' })); }
         catch(e){
           if(!/JSON/.test(e.message)) throw e;
-          last = e.message; note = 'it was not valid JSON. Return ONLY one valid JSON object; inside text values never use double quotes (use single quotes) and no line breaks.'; continue;
+          return { error:e.message, note:'it was not valid JSON. Return ONLY one valid JSON object; inside text values never use double quotes (use single quotes) and no line breaks.' };
         }
-        const list = (Array.isArray(d.concepts) ? d.concepts : []).map(c=>cleanConcept(c, P.language, P.level)).filter(c=>c && c.examples.length>=2);
+        const list = (Array.isArray(d.concepts) ? d.concepts : []).map(c=>cleanConcept(c, Q.language, Q.level)).filter(c=>c && c.examples.length>=2);
         const gl = list.filter(c=>c.type==='grammar_pattern'), rest = list.filter(c=>c.type!=='grammar_pattern');
         const concepts = [], missing = [];
-        P.grammar.forEach((g,i)=>{ const c = gl[i]; if(c){ c.id = 'crs_g_'+slug(g); c.type = 'grammar_pattern'; c.tags = Array.from(new Set(c.tags.concat(['course','grammar']))); concepts.push(c); } else missing.push(g); });
-        P.items.forEach(it=>{
-          const c = rest.find(x=>key(x.expression)===key(it.text)) || list.find(x=>x.type!=='grammar_pattern' && key(x.expression)===key(it.text));
+        Q.grammar.forEach((g,i)=>{ const c = gl[i]; if(c){ c.id = 'crs_g_'+slug(g); c.type = 'grammar_pattern'; c.language = Q.language; c.tags = Array.from(new Set(c.tags.concat(['course','grammar']))); concepts.push(c); } else missing.push(g); });
+        Q.items.forEach(it=>{
+          // a structure-like item ("the thing is…") may come back typed as grammar_pattern: accept it only if it has the full examples
+          const c = rest.find(x=>key(x.expression)===key(it.text)) || gl.find(x=>key(x.expression)===key(it.text) && x.examples.every(e=>e.blank));
           if(!c){ missing.push(it.text); return; }
-          c.id = 'crs_'+slug(it.text)+(it.sense ? '_'+slug(it.sense) : ''); c.type = it.type; c.language = P.language;
+          c.id = 'crs_'+slug(it.text)+(it.sense ? '_'+slug(it.sense) : ''); c.type = it.type; c.language = Q.language;
           c.tags = Array.from(new Set(c.tags.concat(['course']))); concepts.push(c);
         });
         const weak = concepts.filter(c=>c.type==='grammar_pattern' && (c.commonMistakes.length<1 || (!c.questions.length && !c.rewrites.length))).length;
-        if(!best || concepts.length>best.concepts.length) best = { concepts, missing };
-        if(concepts.length>=Math.ceil(want*0.8) && !weak){ best = { concepts, missing }; break; }
-        last = concepts.length<Math.ceil(want*0.8) ? 'only '+concepts.length+' of '+want+' items were written; missing: '+missing.slice(0,8).join(', ')+'.' : 'each grammar_pattern concept needs at least 1 commonMistakes item and 1 questions or rewrites item.';
+        return { concepts, missing, weak };
+      }
+      const want = P.items.length + P.grammar.length;
+      let note = '', last = '', best = null;
+      for(let attempt=0; attempt<2; attempt++){
+        const r = await once(P, note);
+        if(r.error){ last = r.error; note = r.note; continue; }
+        if(!best || r.concepts.length>best.concepts.length) best = r;
+        if(!r.missing.length && !r.weak){ best = r; break; }
+        last = r.missing.length ? 'these items were not written: '+r.missing.slice(0,8).join(', ')+'. Write each one with the full shape and the type shown in its brackets (not grammar_pattern).' : 'each grammar_pattern concept needs at least 1 commonMistakes item and 1 questions or rewrites item.';
         note = last;
       }
       if(!best || best.concepts.length<Math.ceil(want*0.8)) throw new Error('La IA no devolvió la lección completa ('+last+')');
+      // a few items still missing: ask for just those, so the lesson ends up complete
+      if(best.missing.length){
+        try{
+          const gm = P.grammar.filter(g=>best.missing.includes(g)), im = P.items.filter(it=>best.missing.includes(it.text));
+          const extra = await once(Object.assign({}, P, { grammar:gm, items:im, structures:P.structures }), 'write ONLY the items listed; one entry per item.');
+          if(extra.concepts){ best = { concepts:best.concepts.concat(extra.concepts), missing:extra.missing, weak:0 }; }
+        }catch(e){ /* the lesson is still usable without them */ }
+      }
       const obj = { formatVersion:'1.0', lesson:{ id:P.lessonId, title:P.title, language:P.language, level:P.level, description:P.focus, objectives:[], tags:['course',P.unitId], module:P.moduleName }, concepts:best.concepts };
       const errors = JSONImporter.validate(obj);
       if(errors.length) throw new Error('La IA no devolvió una lección utilizable ('+errors.slice(0,3).join(' ')+').');
