@@ -2189,10 +2189,30 @@ Return ONLY: {"concepts":[ ... ]} with one entry per item above, in the same ord
         const gl = list.filter(c=>c.type==='grammar_pattern'), rest = list.filter(c=>c.type!=='grammar_pattern');
         const concepts = [], missing = [];
         Q.grammar.forEach((g,i)=>{ const c = gl[i]; if(c){ c.id = 'crs_g_'+slug(g); c.type = 'grammar_pattern'; c.language = Q.language; c.tags = Array.from(new Set(c.tags.concat(['course','grammar']))); concepts.push(c); } else missing.push(g); });
-        Q.items.forEach(it=>{
-          // a structure-like item ("the thing is…") may come back typed as grammar_pattern: accept it only if it has the full examples
-          const c = rest.find(x=>key(x.expression)===key(it.text)) || gl.find(x=>key(x.expression)===key(it.text) && x.examples.every(e=>e.blank));
+        // items are matched by expression; if the model shortened or lengthened it ("used to" for "I used to…"), the closest unclaimed concept
+        // is taken (same words in common), and as a last resort the one in the same position when the counts agree
+        const claimed = new Set(), strip = t => String(t).replace(/\s*(…|\.\.\.)\s*$/,'').trim();
+        const words = t => key(t).split(' ').filter(Boolean);
+        const found = Q.items.map(it=>{
+          const c = rest.find(x=>!claimed.has(x) && key(x.expression)===key(it.text)) || gl.find(x=>!claimed.has(x) && key(x.expression)===key(it.text) && x.examples.every(e=>e.blank));
+          if(c) claimed.add(c); return c || null;
+        });
+        found.forEach((c,i)=>{
+          if(c) return;
+          const w = words(Q.items[i].text); if(!w.length) return;
+          let best = null, bs = 0;
+          rest.concat(gl.filter(x=>x.examples.every(e=>e.blank))).forEach(x=>{
+            if(claimed.has(x)) return;
+            const xw = words(x.expression), common = w.filter(t=>xw.includes(t)).length, sc = common / Math.max(w.length, xw.length, 1);
+            if(sc>bs){ bs = sc; best = x; }
+          });
+          if(best && bs>=0.5){ claimed.add(best); found[i] = best; }
+        });
+        if(rest.length===Q.items.length) found.forEach((c,i)=>{ if(!c && !claimed.has(rest[i])){ claimed.add(rest[i]); found[i] = rest[i]; } });
+        Q.items.forEach((it,i)=>{
+          const c = found[i];
           if(!c){ missing.push(it.text); return; }
+          if(key(c.expression)!==key(it.text)) c.expression = strip(it.text);
           c.id = 'crs_'+slug(it.text)+(it.sense ? '_'+slug(it.sense) : ''); c.type = it.type; c.language = Q.language;
           c.tags = Array.from(new Set(c.tags.concat(['course']))); concepts.push(c);
         });

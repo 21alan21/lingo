@@ -399,6 +399,8 @@ Los conceptos de tipo `grammar_pattern` no se trabajan como el vocabulario. No h
 El selector de conceptos llega a 30. Hasta 10 conceptos es una sola llamada a Gemini. Con más, la lección se escribe en partes de unos 8: la primera fija el título, los objetivos y los patrones de gramática; cada parte siguiente recibe la lista de lo ya escrito (para no repetir) y los patrones (para que sus ejemplos los usen). Si una parte posterior falla tras reintentar, se conserva lo ya generado y la vista previa avisa de cuántos conceptos faltan. Cada parte tarda lo que una generación normal.
 
 ## Cursos (plan → lecciones)
+
+*Emparejado de items:* si la IA acorta o alarga una expresión (p. ej. «used to» para «I used to…»), se toma el concepto más parecido que quede libre; solo falla si el item de verdad no se escribió.
 Pantalla `#/course` (botón «Course» en Home). Un curso es un archivo JSON con unidades → lecciones → lista cerrada de conceptos (palabras, expresiones, phrasal verbs, idioms) y los patrones de gramática que introduce cada lección. Formato: `{ "name", "language", "units":[{ "id":"u01", "title", "level", "focus", "lessons":[{ "id":"u01l1", "title", "grammar":["I am / you are"], "concepts":[{ "expression", "type", "sense" }] }] }] }`.
 - **Cargar:** el plano se guarda solo en este dispositivo (no se sincroniza). Lo que cuenta como «hecho» es que la lección exista en la biblioteca, así que el progreso sí viaja con Drive y sobrevive a volver a cargar el plano.
 - **Generar:** «Generate next lesson», «Next 5», «All remaining» o el botón de cada lección. Es una cola de una lección por vez (3 s entre llamadas) que se puede detener y reanudar; si hay un error (límite de uso, red) se detiene y el botón sigue desde ahí. «Regenerate» reescribe una lección.
