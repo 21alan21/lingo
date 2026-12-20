@@ -3886,12 +3886,15 @@ function viewCourse(){
     </div>${html}`;
 }
 
+const modSel = new Set();      // lessons ticked in Modules, to delete several at once
 function viewModules(){
   const e = Utils.escapeHtml, mods = Data.modules();
+  Array.from(modSel).forEach(id=>{ if(!Data.getLesson(id)) modSel.delete(id); });
   const langs = Array.from(new Set(mods.map(m=>m.language)));
   const card = (md, sibs, mi)=>`<div class="card mod-card" style="margin-top:12px;">
       <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;">
-        <h3 style="margin:0;flex:1;min-width:120px;">${e(md.name)} <span class="faint" style="font-weight:400;">· ${md.lessonIds.length}</span></h3>
+        ${md.lessonIds.length ? `<input type="checkbox" data-action="sel-module" data-id="${e(md.id)}" ${md.lessonIds.every(id=>modSel.has(id))?'checked':''} aria-label="Select all lessons of this module" title="Select all">` : ''}
+        <h3 style="margin:0;flex:1;min-width:120px;">${e(md.name)} <span class="faint" style="font-weight:400;">· ${md.lessonIds.length}${md.lessonIds.some(id=>modSel.has(id)) ? ' · '+md.lessonIds.filter(id=>modSel.has(id)).length+' selected' : ''}</span></h3>
         <button class="btn ghost" data-action="module-up" data-id="${e(md.id)}" ${mi===0?'disabled':''} aria-label="Move up">${ic('up')}</button>
         <button class="btn ghost" data-action="module-down" data-id="${e(md.id)}" ${mi===sibs.length-1?'disabled':''} aria-label="Move down">${ic('down')}</button>
         <button class="btn ghost" data-action="module-rename" data-id="${e(md.id)}" aria-label="Rename">${ic('edit')}</button>
@@ -3899,6 +3902,7 @@ function viewModules(){
         ${String(md.id).startsWith('general-') ? '' : `<button class="btn ghost" data-action="module-delete" data-id="${e(md.id)}" aria-label="Delete">${ic('trash')}</button>`}
       </div>
       ${md.lessonIds.length ? md.lessonIds.map((id,li)=>{ const l = Data.getLesson(id); return `<div class="mod-row">
+        <input type="checkbox" data-action="sel-lesson" data-id="${e(id)}" ${modSel.has(id)?'checked':''} aria-label="Select ${e(l.title)}">
         <span class="grow"><a href="#/lessons/${e(id)}">${e(l.title)}</a> <span class="faint">· ${e(l.level||'')}</span></span>
         <button class="btn ghost" data-action="lesson-up" data-id="${e(id)}" ${li===0?'disabled':''} aria-label="Move up">${ic('up')}</button>
         <button class="btn ghost" data-action="lesson-down" data-id="${e(id)}" ${li===md.lessonIds.length-1?'disabled':''} aria-label="Move down">${ic('down')}</button>
@@ -3908,6 +3912,8 @@ function viewModules(){
   return `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;"><h2 style="margin:0;">Modules</h2>
       <div class="btn-row" style="margin-left:auto;"><a class="btn ghost" href="#/lessons">← Home</a><button class="btn ghost" data-action="modules-export-all">${ic('download')}Export all</button><button class="btn secondary" data-action="module-new">${ic('plus')}New module</button></div></div>
       <p class="faint">Each language has its own modules. Group lessons and put them in the order you want to study them; Home follows this order. To import modules, use <em>Import Lesson (JSON)</em> on Home: you can pick several files, or one file with several modules.</p></div>
+    ${modSel.size ? `<div class="card" style="margin-top:12px;position:sticky;top:8px;z-index:5;"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;"><strong>${modSel.size} lesson${modSel.size===1?'':'s'} selected</strong>
+      <div class="btn-row" style="margin:0 0 0 auto;"><button class="btn danger" data-action="delete-selected">${ic('trash')}Delete selected</button><button class="btn ghost" data-action="sel-clear">Clear</button></div></div></div>` : ''}
     ${langs.map(lang=>{ const sibs = mods.filter(m=>m.language===lang); return `<h3 class="mod-lang">${e(languageLabel(lang))}</h3>${sibs.map((m,i)=>card(m, sibs, i)).join('')}`; }).join('')}`;
 }
 function moduleModalHtml(id){
@@ -4191,6 +4197,23 @@ function wireLessonEditor(){
     Data.upsertLesson(l);
     Utils.toast('Lesson saved.'); closeModal(); render();
   });
+}
+function deleteSelectedModalHtml(){
+  const e = Utils.escapeHtml, ls = Array.from(modSel).map(id=>Data.getLesson(id)).filter(Boolean);
+  const cs = new Set(); ls.forEach(l=>(l.conceptIds||[]).forEach(cid=>{ if(Data.getConcept(cid)) cs.add(cid); }));
+  const names = ls.slice(0,6).map(l=>e(l.title)).join(', ') + (ls.length>6 ? ' and '+(ls.length-6)+' more' : '');
+  return `
+  <div class="modal-backdrop" data-action="close-modal">
+    <div class="modal">
+      <button class="modal-close" data-action="close-modal">${ic('x')}</button>
+      <h2>Delete ${ls.length} lesson${ls.length===1?'':'s'}</h2>
+      <p>${names}. This cannot be undone.</p>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400;"><input type="checkbox" id="delWithConcepts" checked> Also delete their ${cs.size} concept${cs.size===1?'':'s'} with progress and logged mistakes</label>
+      <p class="faint" style="margin:4px 0 0 26px;">A concept used by a lesson you keep is never deleted. Unchecked: the concepts stay in your Library without a lesson.</p>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400;"><input type="checkbox" id="delBackup" checked> Download the lessons (JSON) first</label>
+      <div class="btn-row" style="margin-top:14px;"><button class="btn danger" data-action="confirm-delete-selected">Delete</button><button class="btn ghost" data-action="close-modal">Cancel</button></div>
+    </div>
+  </div>`;
 }
 function deleteLessonModalHtml(id){
   const l = Data.getLesson(id); if(!l) return '';
@@ -5479,6 +5502,21 @@ document.addEventListener('click', e=>{
   else if(action==='add-concept-to'){ openModal(conceptEditorHtml(null, el.dataset.id)); wireConceptEditor(); }
   else if(action==='edit-concept'){ const c = Data.getConcept(el.dataset.id); if(c){ openModal(conceptEditorHtml(c, null)); wireConceptEditor(); } }
   else if(action==='delete-lesson'){ openModal(deleteLessonModalHtml(el.dataset.id)); }
+  else if(action==='sel-lesson'){ const id = el.dataset.id; if(modSel.has(id)) modSel.delete(id); else modSel.add(id); render(); }
+  else if(action==='sel-module'){
+    const md = Data.modules().find(m=>m.id===el.dataset.id); if(!md) return;
+    const all = md.lessonIds.every(id=>modSel.has(id)); md.lessonIds.forEach(id=>{ if(all) modSel.delete(id); else modSel.add(id); }); render();
+  }
+  else if(action==='sel-clear'){ modSel.clear(); render(); }
+  else if(action==='delete-selected'){ if(modSel.size) openModal(deleteSelectedModalHtml()); }
+  else if(action==='confirm-delete-selected'){
+    const ids = Array.from(modSel).filter(id=>Data.getLesson(id)); if(!ids.length){ closeModal(); return; }
+    if((document.getElementById('delBackup') || {}).checked) Utils.download('lessons-deleted-'+ids.length+'.json', Data.exportContent(ids));
+    const withC = !!(document.getElementById('delWithConcepts') || {}).checked;
+    let nc = 0; ids.forEach(id=>{ nc += Data.deleteLesson(id, withC).concepts; });
+    modSel.clear(); if(ReviewSession.state) ReviewSession.state = null; ReviewSession.clearSession();
+    closeModal(); Utils.toast(ids.length+' lesson'+(ids.length===1?'':'s')+' deleted'+(nc ? ' with '+nc+' concept'+(nc===1?'':'s') : '')+'.'); render();
+  }
   else if(action==='delete-concept'){ openModal(deleteConceptModalHtml(el.dataset.id)); }
   else if(action==='confirm-delete-lesson'){
     const id = el.dataset.id, l = Data.getLesson(id); if(!l){ closeModal(); return; }

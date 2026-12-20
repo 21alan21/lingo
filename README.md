@@ -286,6 +286,8 @@ Ambas funciones usan tu API key de Gemini, hacen **una llamada por clic** y no g
 
 ## Editar y borrar
 
+**Borrar varias lecciones a la vez:** en *Modules* (Home → Manage modules…) cada lección tiene una casilla y cada módulo una casilla para marcar todas sus lecciones. Con alguna marcada aparece una barra con «Delete selected». El diálogo permite borrar también sus conceptos (nunca los que use una lección que conservas) y descargar antes un JSON de respaldo.
+
 - **Lección** (botones en la página de la lección): **✎ Edit lesson** (título, nivel, idioma, descripción, objetivos, explicación, etiquetas y orden de los conceptos), **＋ Add concept** (formulario completo para un concepto nuevo dentro de esa lección) y **🗑 Delete** (con casillas: borrar también sus conceptos con su progreso y errores —solo los que ninguna otra lección usa— y descargar antes la lección en JSON).
 - **Concepto** (ficha en Library): **✎ Edit** con un formulario por campo (expresión, tipo, nivel, idioma, significado, traducción, definición en tu idioma, IPA, patrones, sinónimos, notas, etimología, etiquetas, ejemplos con hueco/respuestas aceptadas/traducción/pista/opciones incorrectas y errores comunes) y **🗑 Delete**. Se valida que el hueco aparezca en la frase y que ninguna opción incorrecta sea también correcta. Si no cambias la frase, las respuestas que marcaste como válidas se conservan; si cambias el significado, se descarta la explicación de IA guardada (ya no coincide).
 
