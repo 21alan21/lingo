@@ -2178,7 +2178,7 @@ Return ONLY: {"concepts":[ ... ]} with one entry per item above, in the same ord
     try{
       const key = x=>Utils.looseNormalize(String(x).replace(/[…]|\.\.\./g,' '));
       // one call: returns the concepts that match the requested items, and the items that did not come back
-      async function once(Q, note){
+      async function once(Q, note, lenient){
         let d;
         try{ d = parseJson(await callGemini(courseLessonPrompt(Q, note), 24000, { temp:0.5, task:'generate' })); }
         catch(e){
@@ -2187,6 +2187,7 @@ Return ONLY: {"concepts":[ ... ]} with one entry per item above, in the same ord
         }
         const list = (Array.isArray(d.concepts) ? d.concepts : []).map(c=>cleanConcept(c, Q.language, Q.level)).filter(c=>c && c.examples.length>=2);
         const gl = list.filter(c=>c.type==='grammar_pattern'), rest = list.filter(c=>c.type!=='grammar_pattern');
+        const seen = (Array.isArray(d.concepts) ? d.concepts : []).map(c=>{ const k = c && cleanConcept(c, Q.language, Q.level); return String(c && c.expression)+' ['+String(c && c.type)+', '+(k ? k.examples.length : 0)+' ex]'; });
         const concepts = [], missing = [];
         Q.grammar.forEach((g,i)=>{ const c = gl[i]; if(c){ c.id = 'crs_g_'+slug(g); c.type = 'grammar_pattern'; c.language = Q.language; c.tags = Array.from(new Set(c.tags.concat(['course','grammar']))); concepts.push(c); } else missing.push(g); });
         // items are matched by expression; if the model shortened or lengthened it ("used to" for "I used to…"), the closest unclaimed concept
@@ -2209,32 +2210,40 @@ Return ONLY: {"concepts":[ ... ]} with one entry per item above, in the same ord
           if(best && bs>=0.5){ claimed.add(best); found[i] = best; }
         });
         if(rest.length===Q.items.length) found.forEach((c,i)=>{ if(!c && !claimed.has(rest[i])){ claimed.add(rest[i]); found[i] = rest[i]; } });
+        // last resort: a structure-like item the model insists on writing as a grammar pattern ("I used to…") is kept as one
+        const asGrammar = new Set();
+        if(lenient) found.forEach((c,i)=>{
+          if(c) return;
+          const w = words(Q.items[i].text), pick = gl.filter(x=>!claimed.has(x)).map(x=>{ const xw = words(x.expression); return { x, sc:w.filter(t=>xw.includes(t)).length / Math.max(w.length, xw.length, 1) }; }).sort((a,b)=>b.sc-a.sc)[0];
+          if(pick && pick.sc>=0.5){ claimed.add(pick.x); found[i] = pick.x; asGrammar.add(pick.x); }
+        });
         Q.items.forEach((it,i)=>{
           const c = found[i];
           if(!c){ missing.push(it.text); return; }
           if(key(c.expression)!==key(it.text)) c.expression = strip(it.text);
-          c.id = 'crs_'+slug(it.text)+(it.sense ? '_'+slug(it.sense) : ''); c.type = it.type; c.language = Q.language;
-          c.tags = Array.from(new Set(c.tags.concat(['course']))); concepts.push(c);
+          c.id = 'crs_'+slug(it.text)+(it.sense ? '_'+slug(it.sense) : ''); c.type = asGrammar.has(c) ? 'grammar_pattern' : it.type; c.language = Q.language;
+          c.tags = Array.from(new Set(c.tags.concat(asGrammar.has(c) ? ['course','grammar'] : ['course']))); concepts.push(c);
         });
         const weak = concepts.filter(c=>c.type==='grammar_pattern' && (c.commonMistakes.length<1 || (!c.questions.length && !c.rewrites.length))).length;
-        return { concepts, missing, weak };
+        return { concepts, missing, weak, seen };
       }
       const want = P.items.length + P.grammar.length;
-      let note = '', last = '', best = null;
+      let note = '', last = '', best = null, seenLast = [];
       for(let attempt=0; attempt<2; attempt++){
-        const r = await once(P, note);
+        const r = await once(P, note, attempt>0);
         if(r.error){ last = r.error; note = r.note; continue; }
+        seenLast = r.seen;
         if(!best || r.concepts.length>best.concepts.length) best = r;
         if(!r.missing.length && !r.weak){ best = r; break; }
         last = r.missing.length ? 'these items were not written: '+r.missing.slice(0,8).join(', ')+'. Write each one with the full shape and the type shown in its brackets (not grammar_pattern).' : 'each grammar_pattern concept needs at least 1 commonMistakes item and 1 questions or rewrites item.';
         note = last;
       }
-      if(!best || best.concepts.length<Math.ceil(want*0.8)) throw new Error('La IA no devolvió la lección completa ('+last+')');
+      if(!best || best.concepts.length<Math.ceil(want*0.8)) throw new Error('La IA no devolvió la lección completa ('+last+(seenLast.length ? ' The model returned: '+seenLast.slice(0,10).join('; ')+'.' : '')+')');
       // a few items still missing: ask for just those, so the lesson ends up complete
       if(best.missing.length){
         try{
           const gm = P.grammar.filter(g=>best.missing.includes(g)), im = P.items.filter(it=>best.missing.includes(it.text));
-          const extra = await once(Object.assign({}, P, { grammar:gm, items:im, structures:P.structures }), 'write ONLY the items listed; one entry per item.');
+          const extra = await once(Object.assign({}, P, { grammar:gm, items:im, structures:P.structures }), 'write ONLY the items listed; one entry per item.', true);
           if(extra.concepts){ best = { concepts:best.concepts.concat(extra.concepts), missing:extra.missing, weak:0 }; }
         }catch(e){ /* the lesson is still usable without them */ }
       }
