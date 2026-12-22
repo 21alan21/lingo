@@ -71,7 +71,6 @@ button{font-family:var(--font-body);cursor:pointer;}
 }
 .brand{display:flex;align-items:baseline;gap:8px;margin-right:auto;}
 .brand-mark{font-family:var(--font-display);font-style:italic;font-weight:600;font-size:1.35rem;color:var(--teal);}
-.brand-sub{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.06em;color:var(--ink-faint);text-transform:uppercase;}
 .navlinks{display:flex;gap:2px;flex-wrap:wrap;}
 .navlink{
   font-family:var(--font-body);font-size:.86rem;font-weight:500;color:var(--ink-soft);
@@ -79,10 +78,6 @@ button{font-family:var(--font-body);cursor:pointer;}
 }
 .navlink:hover{background:var(--paper-alt);}
 .navlink.active{background:var(--ink);color:var(--paper);}
-.navbadge{
-  display:inline-block;min-width:16px;padding:0 4px;margin-left:5px;border-radius:8px;
-  background:var(--rust);color:#fff;font-family:var(--font-mono);font-size:.65rem;line-height:16px;text-align:center;
-}
 
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);}
 .card + .card{margin-top:14px;}
@@ -117,16 +112,7 @@ button{font-family:var(--font-body);cursor:pointer;}
   padding:12px 18px 14px;position:relative;box-shadow:var(--shadow);cursor:pointer;border-left:4px solid var(--tc,var(--line));
 }
 .concept + .concept{margin-top:10px;}
-.concept-tab{
-  position:absolute;left:-1px;top:14px;bottom:14px;width:28px;
-  display:flex;align-items:center;justify-content:center;
-  writing-mode:vertical-rl;text-orientation:mixed;
-  font-family:var(--font-mono);font-size:.62rem;letter-spacing:.04em;text-transform:uppercase;
-  color:#fff;border-radius:0 6px 6px 0;
-}
-.concept-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
 .concept-expr{font-family:var(--font-display);font-weight:600;font-size:1.3rem;line-height:1.5;}
-.concept-ipa{font-family:var(--font-mono);color:var(--ink-faint);font-size:.82rem;}
 .concept-meaning{margin-top:6px;}
 .mastery-track{height:5px;border-radius:4px;background:var(--paper-deep);margin-top:10px;overflow:hidden;}
 .mastery-fill{height:100%;background:var(--teal);}
@@ -245,17 +231,9 @@ body.is-dragging{user-select:none;-webkit-user-select:none;}
 .w{cursor:pointer;border-radius:3px;}
 .w:hover{background:var(--indigo-soft);}
 .dict-line{margin-top:14px;font-size:.95rem;}
-.dict-hint{margin:6px 0 0;font-size:.78rem;}
 [hidden]{display:none !important;}
 a.btn{text-decoration:none;display:inline-block;}
 .rc-fam{margin:16px 0 4px;font-size:.95rem;}
-.rc-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--line,#ecece2);font-size:.9rem;}
-.rc-label{flex:1;}
-.rc-zero{color:var(--ink-faint);}
-.rc-dot{color:var(--rust,#b4502a);font-weight:700;}
-.rc-ctl{display:inline-flex;align-items:center;gap:6px;}
-.rc-ctl .btn{padding:2px 12px;line-height:1.3;}
-.rc-n{min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;}
 .rc-total{margin-top:14px;padding-top:10px;border-top:2px solid var(--line,#dcdcd0);}
 ruby{ruby-position:over;} rt{font-size:.5em;font-weight:400;opacity:.85;letter-spacing:0;}
 .has-ruby,.has-ruby .w{line-height:2.1;}
@@ -313,7 +291,10 @@ ruby{ruby-position:over;} rt{font-size:.5em;font-weight:400;opacity:.85;letter-s
 @keyframes ai-rot{to{transform:rotate(360deg);}}
 .concept-grid, .settings-grid{display:block;}
 .concept-grid > *, .settings-grid > .card{margin-top:0 !important;margin-bottom:14px;}
-.review-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:#FBF9F1;}
+.review-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:#FBF9F1;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;box-shadow:0 4px 14px rgba(31,45,40,.12);}
+#toTop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 4px 14px rgba(31,45,40,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s;}
+#toTop.show{opacity:1;pointer-events:auto;transform:none;}
+#toTop svg{width:22px;height:22px;}
 .review-banner .rb-text{font-size:.98rem;min-width:0;}
 .review-banner .btn{white-space:nowrap;flex:none;}
 .btn.pill{border-radius:999px;padding:9px 18px;font-family:var(--font-body);font-weight:600;}
@@ -335,7 +316,6 @@ ruby{ruby-position:over;} rt{font-size:.5em;font-weight:400;opacity:.85;letter-s
 .lesson-card .lc-done{color:var(--teal);font-weight:500;}
 .pill.state{font-family:var(--font-body);font-size:.72rem;}
 .lesson-card.current{box-shadow:0 4px 18px rgba(31,45,40,.12);}
-.mini-link{font-size:.82rem;color:var(--ink-soft);}
 /* One layout for phone and desktop: a single centred column, and the same bottom tab bar everywhere */
 .nav-ic svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;}
 #root{padding-bottom:96px;}
@@ -373,7 +353,6 @@ label{display:block;font-size:.8rem;font-weight:600;margin:12px 0 4px;color:var(
 input[type=text],input[type=password],input[type=number],input[type=file],select,textarea{
   width:100%;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-family:var(--font-body);font-size:.9rem;background:#fff;
 }
-.field-hint{font-size:.75rem;color:var(--ink-faint);margin-top:3px;}
 .modal-backdrop{position:fixed;inset:0;background:rgba(31,45,40,.4);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50;}
 .modal{background:#fff;border-radius:12px;padding:24px;max-width:560px;width:100%;box-shadow:var(--shadow);}
 .modal-close{float:right;background:none;border:none;font-size:1.1rem;color:var(--ink-faint);}
@@ -390,12 +369,9 @@ th{color:var(--ink-soft);font-weight:600;font-size:.76rem;text-transform:upperca
 .empty-state{text-align:center;padding:40px 20px;color:var(--ink-soft);}
 .grid-2{display:grid;grid-template-columns:1fr;gap:14px;}        /* one column on every screen, so phone and desktop match */
 .grid-2 > .card + .card{margin-top:0;}
-.checkbox-row{display:flex;align-items:center;gap:8px;margin:8px 0;}
-.checkbox-row input{width:auto;}
 hr.rule{border:none;border-top:1px solid var(--line);margin:18px 0;}
 
 /* lessons */
-.clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .lesson-desc p{margin:4px 0;}
 .desc-h{margin:16px 0 2px;font-size:.72rem;font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--indigo);}
 .lesson-desc .desc-h:first-child{margin-top:0;}
@@ -462,9 +438,6 @@ const Utils = {
       .replace(/\s+/g,' ').trim();
   },
   startOfDay(ts){ const d=new Date(ts); d.setHours(0,0,0,0); return d.getTime(); },
-  daysFromNow(days){ return Date.now() + days*24*60*60*1000; },
-  fmtDate(ts){ if(!ts) return '—'; const d=new Date(ts); return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'}); },
-  fmtDateTime(ts){ const d=new Date(ts); return d.toLocaleString(undefined,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); },
   download(filename, text){
     const blob = new Blob([text], {type:'application/json'});
     const url = URL.createObjectURL(blob);
@@ -953,9 +926,7 @@ const Data = (function(){
       return meta.modules;
     },
     setModuleCollapsed(id, v){ const md = Data.modules().find(m=>m.id===id); if(md){ md.collapsed = !!v; Storage.set('meta', meta); } },
-    collapseAll(v){ Data.modules().forEach(m=>{ m.collapsed = !!v; }); Storage.set('meta', meta); },
     moduleOf(lessonId){ return Data.modules().find(m=>m.lessonIds.includes(lessonId)) || null; },
-    orderedLessons(){ return Data.modules().flatMap(m=>m.lessonIds.map(id=>lessons[id]).filter(Boolean)); },
     addModule(name, language){ name = String(name||'').trim(); if(!name || !language) return null; const md = { id:Utils.uid('mod'), name, language, lessonIds:[] }; Data.modules().push(md); Storage.set('meta', meta); return md; },
     renameModule(id, name){ const md = Data.modules().find(m=>m.id===id); name = String(name||'').trim(); if(md && name){ md.name = name; Storage.set('meta', meta); } },
     deleteModule(id){
@@ -2679,73 +2650,76 @@ const Levels = {
 const Recipes = (function(){
   const LV = ['A1','A2','B1','B2','C1','C2'];
   const FAMS = [['choice','Multiple choice'],['match','Matching & ordering'],['semi','Guided writing'],['free','Free writing'],['speak','Speaking (microphone + Gemini key)']];
-  const BATCH = { A1:8, A2:8, B1:7, B2:6, C1:5, C2:5 };
-  // [id, family, exercise type, label, default count per level A1..C2, implemented, fallbacks]
+  const BATCH = { A1:4, A2:5, B1:5, B2:5, C1:4, C2:4 };
+  // [id, family, exercise type, label, implemented, fallbacks]
   const ROWS = [
-    ['mc_native_word','choice','expression_choice','Native word → target-language options',[2,1,1,0,0,0],1,[]],
-    ['mc_target_word','choice','meaning_choice','Target-language word → native options',[2,1,0,0,0,0],1,[]],
-    ['mc_def_native','choice','expression_choice','Native definition → target-language options',[1,1,1,0,0,0],1,['mc_native_word']],
-    ['mc_def_target_native','choice','meaning_choice','Target-language definition → native options',[0,1,0,0,0,0],1,['mc_target_word']],
-    ['mc_def_target','choice','expression_choice','Target-language definition → target-language options',[0,0,0,1,1,1],1,[]],
-    ['mc_correct_sentence','choice','choose_correct','Choose the correct sentence',[1,1,1,1,1,1],1,[]],
-    ['mc_fill_options','choice','multiple_choice','Fill the gap with options',[1,1,1,1,0,0],1,[]],
-    ['mc_audio_word','choice','listening','Audio of the word → target-language options',[0,1,1,1,0,0],1,['mc_def_target']],
-    ['mc_audio_word_native','choice','listening','Audio of the word → native options',[1,0,0,0,0,0],1,['mc_audio_word']],
-    ['mc_word_audio','choice','audio_choice','Word → choose the right audio',[1,1,1,1,0,0],1,['mc_audio_word']],
-    ['mc_gap_audio','choice','audio_choice','Gap → choose the right audio',[0,1,0,0,1,1],1,['mc_fill_options']],
-    ['match_pairs','match','match','Match word pairs',[1,1,1,0,0,0],1,['order_es_en']],
-    ['order_es_en','match','word_order','Native sentence → order the words',[2,1,1,1,0,0],1,['mc_fill_options']],
-    ['match_word_audio','match','match','Match words with audio',[1,1,1,0,0,0],1,['order_audio_en']],
-    ['order_audio_en','match','word_order','Audio → order the words',[0,0,1,1,1,0],1,['order_es_en','dictation_sentence']],
-    ['match_native_target','match','match','Match native words with target meanings',[1,1,0,0,0,0],1,['order_es_en']],
-    ['match_target_native','match','match','Match target words with native meanings',[1,1,0,0,0,0],1,['order_es_en']],
-    ['match_target_def','match','match','Match target words with target definitions',[0,1,1,2,1,1],1,['mc_def_target']],
-    ['word_native_target','semi','word_write','Native word → write the target word',[1,1,1,0,0,0],1,['fill_typed','translate_sentence']],
-    ['translate_sentence','semi','translate','Native sentence → write it in the target language',[1,1,2,1,1,0],1,['fill_typed']],
-    ['dictation_word','semi','word_write','Audio of a word → write it',[0,1,1,1,1,1],1,['dictation_sentence','fill_typed']],
-    ['dictation_sentence','semi','dictation','Audio of a sentence → write it',[0,1,1,2,2,3],1,['fill_typed']],
-    ['fill_typed','semi','fill_blank','Fill the gap (typed)',[1,2,2,2,2,2],1,['translate_sentence']],
-    ['def_to_word','semi','word_write','Definition → write the word',[0,1,1,1,1,1],1,['fill_typed']],
-    ['error_correction','semi','error_correction','Correct the error',[1,1,2,3,3,2],1,['fill_typed']],
-    ['write_sentence','free','production','Write a sentence with the expression',[1,1,1,1,2,1],1,[]],
-    ['answer_question','free','production','Answer a question',[0,1,2,3,3,4],1,['write_sentence']],
-    ['rewrite_sentence','free','production','Rewrite a sentence keeping its meaning',[0,0,1,2,5,7],1,['write_sentence']],
-    ['read_aloud','speak','speak','Read a sentence aloud (practice, not graded)',[0,0,0,0,0,0],1,['fill_typed']]
+    ['mc_native_word','choice','expression_choice','Native word → target-language options',1,[]],
+    ['mc_target_word','choice','meaning_choice','Target-language word → native options',1,[]],
+    ['mc_def_native','choice','expression_choice','Native definition → target-language options',1,['mc_native_word']],
+    ['mc_def_target_native','choice','meaning_choice','Target-language definition → native options',1,['mc_target_word']],
+    ['mc_def_target','choice','expression_choice','Target-language definition → target-language options',1,[]],
+    ['mc_correct_sentence','choice','choose_correct','Choose the correct sentence',1,[]],
+    ['mc_fill_options','choice','multiple_choice','Fill the gap with options',1,[]],
+    ['mc_audio_word','choice','listening','Audio of the word → target-language options',1,['mc_def_target']],
+    ['mc_audio_word_native','choice','listening','Audio of the word → native options',1,['mc_audio_word']],
+    ['mc_word_audio','choice','audio_choice','Word → choose the right audio',1,['mc_audio_word']],
+    ['mc_gap_audio','choice','audio_choice','Gap → choose the right audio',1,['mc_fill_options']],
+    ['match_pairs','match','match','Match word pairs',1,['order_es_en']],
+    ['order_es_en','match','word_order','Native sentence → order the words',1,['mc_fill_options']],
+    ['match_word_audio','match','match','Match words with audio',1,['order_audio_en']],
+    ['order_audio_en','match','word_order','Audio → order the words',1,['order_es_en','dictation_sentence']],
+    ['match_native_target','match','match','Match native words with target meanings',1,['order_es_en']],
+    ['match_target_native','match','match','Match target words with native meanings',1,['order_es_en']],
+    ['match_target_def','match','match','Match target words with target definitions',1,['mc_def_target']],
+    ['word_native_target','semi','word_write','Native word → write the target word',1,['fill_typed','translate_sentence']],
+    ['translate_sentence','semi','translate','Native sentence → write it in the target language',1,['fill_typed']],
+    ['dictation_word','semi','word_write','Audio of a word → write it',1,['dictation_sentence','fill_typed']],
+    ['dictation_sentence','semi','dictation','Audio of a sentence → write it',1,['fill_typed']],
+    ['fill_typed','semi','fill_blank','Fill the gap (typed)',1,['translate_sentence']],
+    ['def_to_word','semi','word_write','Definition → write the word',1,['fill_typed']],
+    ['error_correction','semi','error_correction','Correct the error',1,['fill_typed']],
+    ['write_sentence','free','production','Write a sentence with the expression',1,[]],
+    ['answer_question','free','production','Answer a question',1,['write_sentence']],
+    ['rewrite_sentence','free','production','Rewrite a sentence keeping its meaning',1,['write_sentence']],
+    ['read_aloud','speak','speak','Read a sentence aloud (practice, not graded)',1,['fill_typed']]
   ];
   const TYPES = {}, ORDER = [];
-  ROWS.forEach((r,i)=>{ TYPES[r[0]] = { id:r[0], fam:r[1], type:r[2], label:r[3], defaults:r[4], impl:!!r[5], fb:r[6], rank:i }; ORDER.push(r[0]); });
+  ROWS.forEach((r,i)=>{ TYPES[r[0]] = { id:r[0], fam:r[1], type:r[2], label:r[3], impl:!!r[4], fb:r[5], rank:i }; ORDER.push(r[0]); });
   const GENERIC = ['mc_fill_options','mc_def_target','mc_correct_sentence','fill_typed','write_sentence'];
 
   function overrides(){ const m = Data.meta(); return (m.recipes && typeof m.recipes==='object') ? m.recipes : {}; }
-  /* THE LADDER. Every concept climbs the same five rungs; each rung has a pool of two exercises that train the same thing,
+  /* THE LADDER. Every concept climbs the same six rungs; each rung has a pool of two exercises that train the same thing,
      and the concept gets one of them (alternating between concepts and rungs so both get used). The level only decides
      which rungs a lesson uses: beginners start at recognition, advanced levels skip it and end in production. */
   const STAGES = [
     ['mc_target_word','match_pairs'],               // 1 recognise the meaning
     ['mc_fill_options','mc_correct_sentence'],      // 2 tell it apart in context
-    ['order_es_en','mc_audio_word'],                // 3 guided recall
-    ['word_native_target','fill_typed'],            // 4 write it
-    ['write_sentence','answer_question']            // 5 produce it
+    ['mc_audio_word','mc_native_word'],             // 3 hear it / pick the word (still single words, nothing to type)
+    ['order_es_en','dictation_word'],               // 4 build it: order a sentence, write what you hear
+    ['word_native_target','fill_typed'],            // 5 write it
+    ['write_sentence','answer_question']            // 6 produce it
   ];
-  const STAGE_NAMES = ['Recognise','Tell apart','Guided recall','Write it','Produce'];
+  const STAGE_NAMES = ['Recognise','Tell apart','Hear and pick','Build it','Write it','Produce'];
   // grammar patterns: recognise the form, correct it, produce it with a prompt, own sentence
   const G_STAGES = [['mc_correct_sentence','match_pairs'],['error_correction'],['rewrite_sentence','answer_question'],['write_sentence']];
   const G_NAMES = ['Recognise the form','Correct the error','Produce with a prompt','Own sentence'];
-  const WINDOW   = { A1:[0,1,2,3], A2:[0,1,3,4], B1:[1,2,3,4], B2:[1,3,4], C1:[2,3,4], C2:[3,4,4] };
+  // a rung listed twice gives the concept both exercises of that rung. Beginners get more, gentler exercises on fewer concepts:
+  // nothing sentence-level (ordering) before the word itself has been recognised, heard and picked.
+  const WINDOW   = { A1:[0,0,1,2,4,4], A2:[0,1,2,4,4,5], B1:[1,2,3,4,4,5], B2:[1,3,4,4,5,5], C1:[3,4,4,5,5], C2:[4,4,5,5] };
   const G_WINDOW = { A1:[0,1,3], A2:[0,1,3], B1:[1,2,3], B2:[1,2,3], C1:[1,2,3], C2:[1,2,3] };
   function stageList(level, grammar){
     const b = Levels.band(level), base = (grammar ? G_WINDOW : WINDOW)[b].slice(), n = (overrides()[b]||{}).n;
-    if(grammar || !(n>=2 && n<=6) || n===base.length) return base;
+    if(grammar || !(n>=2 && n<=8) || n===base.length) return base;
     if(n<base.length) return Array.from({length:n}, (_,i)=>base[Math.round(i*(base.length-1)/(n-1))]);
     const mean = base.reduce((a,x)=>a+x,0)/base.length, out = base.slice();
-    [0,1,2,3,4].filter(x=>!out.includes(x)).sort((a,b2)=>Math.abs(a-mean)-Math.abs(b2-mean)).forEach(x=>{ if(out.length<n) out.push(x); });
-    while(out.length<n) out.push(4);
+    [0,1,2,3,4,5].filter(x=>!out.includes(x)).sort((a,b2)=>Math.abs(a-mean)-Math.abs(b2-mean)).forEach(x=>{ if(out.length<n) out.push(x); });
+    while(out.length<n) out.push(5);
     return out.sort((a,b2)=>a-b2);
   }
   function defaultsFor(level){ const i = LV.indexOf(Levels.band(level)); return { batch:BATCH[LV[i]], n:WINDOW[LV[i]].length }; }
   function get(level){
     const b = Levels.band(level), d = defaultsFor(b), o = overrides()[b] || {};
-    const batch = (o.batch>=2 && o.batch<=15) ? o.batch : d.batch, n = (o.n>=2 && o.n<=6) ? o.n : d.n;
+    const batch = (o.batch>=2 && o.batch<=15) ? o.batch : d.batch, n = (o.n>=2 && o.n<=8) ? o.n : d.n;
     return { level:b, batch, n, stages:stageList(b, false), total:stageList(b, false).length };
   }
   function save(level, batch, n){
@@ -2758,7 +2732,7 @@ const Recipes = (function(){
     Data.saveMeta();
   }
   function setBatch(level, n){ const r = get(level); save(level, Math.max(2, Math.min(15, n|0)), r.n); }
-  function setSteps(level, n){ const r = get(level); save(level, r.batch, Math.max(2, Math.min(6, n|0))); }
+  function setSteps(level, n){ const r = get(level); save(level, r.batch, Math.max(2, Math.min(8, n|0))); }
   function reset(level){ const m = Data.meta(); if(level){ if(m.recipes) delete m.recipes[Levels.band(level)]; } else delete m.recipes; if(m.recipes && !Object.keys(m.recipes).length) delete m.recipes; Data.saveMeta(); }
 
   /* can this exercise kind be built for this concept? */
@@ -2768,7 +2742,6 @@ const Recipes = (function(){
   const isGrammar = c => !!c && c.type==='grammar_pattern';
   const simpleItem = c => { const x = String(c.expression||'').trim(); return !!x && x.split(/\s+/).length<=3 && !/[()+…]|\.\.\./.test(x); };
   const GRAMMAR_OK = ['mc_correct_sentence','error_correction','rewrite_sentence','answer_question','write_sentence','read_aloud'];
-  const GRAMMAR_ORDER = ['match_pairs','match_native_target','match_target_native','mc_correct_sentence','error_correction','rewrite_sentence','answer_question','write_sentence'];
   const grammarAllows = (id, c) => GRAMMAR_OK.includes(id) || (/^match_(pairs|native_target|target_native)$/.test(id) && simpleItem(c));
   function feasible(id, c, all, strict){
     if(isGrammar(c) && !grammarAllows(id, c)) return false;
@@ -3240,11 +3213,6 @@ const Exercise = {
    ========================================================= */
 const ReviewSession = {
   state:null,
-  // How many exercises a single concept gets in one sitting for "study" modes (lessons,
-  // learning new material). Spaced-repetition-driven modes keep 1 touch per concept so
-  // scheduling stays meaningful.
-  REPS_PER_CONCEPT: { lesson:4, learn:4 },
-
   INTRO_GROUP: 2,            // new concept cards are shown in pairs
   start(mode, opts){
     const queue = SRS.buildQueue(mode, opts||{});
@@ -3597,7 +3565,6 @@ const NAV = [
 
 function renderNav(){
   const due = Stats.dueCounts();
-  const dueTotal = due.dueNow + due.overdue;
   const current = location.hash.split('?')[0] || '#/lessons';
   const nav = document.getElementById('topnav');
   document.body.classList.toggle('in-review', /^#\/review/.test(location.hash));
@@ -3964,7 +3931,6 @@ function practiceModalHtml(){
 function viewLessons(){
   const all = Data.allLessons();
   const mine = all.filter(l=>l.id==='lesson_my_concepts');
-  const pathAll = all.filter(l=>l.id!=='lesson_my_concepts');
   const languages = Array.from(new Set(all.map(l=>l.language))).sort((a,b)=>languageLabel(a).localeCompare(languageLabel(b)));
   const due = Stats.dueCounts(), n = due.dueNow + due.overdue;
   const hasStudied = activeConcepts().some(c=>Data.getSrs(c.id).repetitions>0);
@@ -4548,7 +4514,7 @@ function recipeEditorHtml(){
   return `
     <div class="tagset" style="margin:8px 0 4px;">${Recipes.LV.map(l=>`<button class="pill ${l===recipeLevel?'indigo':''}" data-action="recipe-level" data-level="${l}">${l}</button>`).join('')}</div>
     <ol class="rc-ladder" style="margin:8px 0 4px;padding-left:20px;">${R.stages.map(st=>`<li style="margin-bottom:6px;"><strong>${e(Recipes.STAGE_NAMES[st])}</strong><br><span class="faint">${Recipes.STAGES[st].map(id=>e(lab(id))).join('  ·  ')}</span></li>`).join('')}</ol>
-    <div class="rc-total"><label style="display:inline;font-weight:400;">exercises per concept <select id="recipeSteps" style="width:auto;display:inline-block;">${[2,3,4,5,6].map(n=>`<option value="${n}"${n===R.n?' selected':''}>${n}${n===D.n?' (auto)':''}</option>`).join('')}</select></label> ·
+    <div class="rc-total"><label style="display:inline;font-weight:400;">exercises per concept <select id="recipeSteps" style="width:auto;display:inline-block;">${[2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n===R.n?' selected':''}>${n}${n===D.n?' (auto)':''}</option>`).join('')}</select></label> ·
       <label style="display:inline;font-weight:400;">concepts per session <input type="number" id="recipeBatch" min="2" max="15" value="${R.batch}" style="width:70px;display:inline-block;"></label></div>
     <div class="btn-row" style="margin-top:10px;"><button class="btn ghost" data-action="recipe-reset" ${changedAny?'':'disabled'}>${ic('reset')}Reset ${recipeLevel}</button><button class="btn ghost" data-action="recipe-reset-all">${ic('reset')}Reset all levels</button></div>`;
 }
@@ -4972,6 +4938,25 @@ function viewSessionSummary(){
 /* =========================================================
    MAIN RENDER / EVENT WIRING
    ========================================================= */
+/* "Back to top": a round button that appears once the page has been scrolled a good way (Home with many lessons, Library…). */
+(function(){
+  let b = null, on = false;
+  function ensure(){
+    if(b) return b;
+    b = document.createElement('button'); b.id = 'toTop'; b.type = 'button'; b.setAttribute('aria-label','Back to top'); b.title = 'Back to top';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    b.addEventListener('click', ()=>{ const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; window.scrollTo({ top:0, behavior: reduce ? 'auto' : 'smooth' }); });
+    document.body.appendChild(b); return b;
+  }
+  function update(){
+    const want = (window.scrollY || document.documentElement.scrollTop || 0) > 600;
+    if(want===on && b) return; on = want; ensure().classList.toggle('show', want);
+  }
+  window.addEventListener('scroll', update, { passive:true });
+  window.addEventListener('hashchange', ()=>setTimeout(update, 50));
+  setTimeout(update, 0);
+})();
+
 function render(){
   Dict.close();
   renderNav();
@@ -5033,16 +5018,6 @@ function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout
 function wireSettings(){
   DriveSync.init();
   const s = Data.settings();
-  const bind = (id, key, isNum)=>{
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.addEventListener('change', e=>{
-      s[key] = isNum ? parseFloat(e.target.value) : (e.target.value||null);
-      Data.saveSettings();
-      if(id==='setRate') document.getElementById('rateLabel').textContent = s.rate+'x';
-      if(id==='setPitch') document.getElementById('pitchLabel').textContent = s.pitch;
-    });
-  };
   const rb = document.getElementById('setRuby'); if(rb) rb.addEventListener('change', ()=>{ s.ruby = rb.checked; Data.saveSettings(); });
   const au = document.getElementById('setAuto'); if(au) au.addEventListener('change', ()=>{ s.autoAudio = au.checked; Data.saveSettings(); });
   const vl = ()=>document.getElementById('setLang').value;

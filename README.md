@@ -83,21 +83,33 @@ La dificultad la fija la escalera del nivel de la lección (qué peldaños usa) 
 
 ### La escalera: qué ejercicios lleva una sesión
 
-Todos los conceptos suben **la misma escalera de 5 peldaños**, de reconocer a producir. Cada peldaño tiene **dos ejercicios** que entrenan lo mismo y el concepto recibe uno (se alternan entre conceptos y peldaños, así que ambos se usan):
+Todos los conceptos suben **la misma escalera de 6 peldaños**, de reconocer a producir. Cada peldaño tiene **dos ejercicios** que entrenan lo mismo; un peldaño que aparece dos veces da al concepto los dos:
 
 | Peldaño | Ejercicios |
 |---|---|
 | 1. Reconocer | significado con opciones · unir pares |
 | 2. Distinguir | hueco con opciones · elegir la frase correcta |
-| 3. Recuerdo guiado | ordenar la frase · audio de la palabra con opciones |
-| 4. Escribir | traducción → escribir la palabra · hueco escrito |
-| 5. Producir | escribir una oración · responder una pregunta |
+| 3. Oír y elegir | audio → palabra con opciones · palabra en tu idioma → opciones (solo palabras sueltas, nada que escribir) |
+| 4. Construir | ordenar la frase · escribir lo que oyes |
+| 5. Escribir | traducción → escribir la palabra · hueco escrito |
+| 6. Producir | escribir una oración · responder una pregunta |
 
-El **nivel** de la lección decide qué peldaños usa (y cuántos conceptos lleva la sesión): A1 usa 1-2-3-4, A2 1-2-4-5, B1 2-3-4-5, B2 2-4-5, C1 3-4-5 y C2 4-5-5. Conceptos por sesión: 8, 8, 7, 6, 5, 5. Si a un concepto le falta un dato para un ejercicio, usa el otro del peldaño; si ninguno se puede, se salta el peldaño (siempre recibe al menos 2 ejercicios).
+El **nivel** decide qué peldaños usa y cuántos conceptos lleva la sesión. Los niveles bajos reciben **más ejercicios, más suaves, sobre menos conceptos**, y nada a nivel de frase (ordenar) hasta que la palabra se reconoce, se oye y se elige:
+
+| Nivel | Peldaños (repetido = ambos ejercicios) | Ejercicios por concepto | Conceptos por sesión |
+|---|---|---|---|
+| A1 | 1·1·2·3·5·5 | 6 | 4 |
+| A2 | 1·2·3·5·5·6 | 6 | 5 |
+| B1 | 2·3·4·5·5·6 | 6 | 5 |
+| B2 | 2·4·5·5·6·6 | 6 | 5 |
+| C1 | 4·5·5·6·6 | 5 | 4 |
+| C2 | 5·5·6·6 | 4 | 4 |
+
+Si a un concepto le falta un dato para un ejercicio, usa el otro del peldaño; si ninguno se puede, se salta (siempre recibe al menos 2 ejercicios).
 
 **Gramática** (`grammar_pattern`) tiene su propia escalera: reconocer la forma (frase correcta / unir si es un elemento simple) → corregir el error → producir con una indicación (reescribir o responder) → frase propia. Usa 3 peldaños según el nivel.
 
-**Se controla en Settings → Lesson ladder**: una pestaña por nivel que muestra sus peldaños, «exercises per concept» (de 2 a 6; si es menos se omiten peldaños de en medio, si es más se añaden) y «concepts per session». Se guarda en el navegador (`meta.recipes`) y viaja en el backup. Los ajustes antiguos por tipo de ejercicio ya no se usan.
+**Se controla en Settings → Lesson ladder**: una pestaña por nivel que muestra sus peldaños, «exercises per concept» (de 2 a 8; si es menos se omiten peldaños de en medio, si es más se añaden) y «concepts per session». Se guarda en el navegador (`meta.recipes`) y viaja en el backup. Los ajustes antiguos por tipo de ejercicio ya no se usan.
 
 **Repasos:** solo ejercicios **activos** (escribir o producir, nunca opción múltiple ni unir). El peldaño depende del intervalo del concepto y entre los dos ejercicios del peldaño se alterna según las veces que lo has repasado.
 
@@ -285,6 +297,10 @@ Ambas funciones usan tu API key de Gemini, hacen **una llamada por clic** y no g
 - Lo que escribes se manda entre `<<< >>>` como datos, nunca como instrucciones.
 
 ## Editar y borrar
+
+**Orden de la lección:** una sesión toma los conceptos nuevos en el orden exacto de la lección, sean gramática o vocabulario. Las lecciones del curso y las creadas con IA ya ponen la gramática primero.
+
+**Navegación en Home:** el banner de repaso se queda fijo arriba mientras haces scroll por las lecciones, y un botón redondo «volver arriba» aparece abajo a la derecha (en cualquier pantalla larga) cuando has bajado un buen tramo.
 
 **Borrar varias lecciones a la vez:** en *Modules* (Home → Manage modules…) cada lección tiene una casilla y cada módulo una casilla para marcar todas sus lecciones. Con alguna marcada aparece una barra con «Delete selected». El diálogo permite borrar también sus conceptos (nunca los que use una lección que conservas) y descargar antes un JSON de respaldo.
 
