@@ -291,7 +291,8 @@ ruby{ruby-position:over;} rt{font-size:.5em;font-weight:400;opacity:.85;letter-s
 @keyframes ai-rot{to{transform:rotate(360deg);}}
 .concept-grid, .settings-grid{display:block;}
 .concept-grid > *, .settings-grid > .card{margin-top:0 !important;margin-bottom:14px;}
-.review-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:#FBF9F1;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;box-shadow:0 4px 14px rgba(31,45,40,.12);}
+.review-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:#FBF9F1;}
+.review-banner.due{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;box-shadow:0 4px 14px rgba(31,45,40,.12);}
 #toTop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:0 4px 14px rgba(31,45,40,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s;}
 #toTop.show{opacity:1;pointer-events:auto;transform:none;}
 #toTop svg{width:22px;height:22px;}
@@ -2688,32 +2689,34 @@ const Recipes = (function(){
   const GENERIC = ['mc_fill_options','mc_def_target','mc_correct_sentence','fill_typed','write_sentence'];
 
   function overrides(){ const m = Data.meta(); return (m.recipes && typeof m.recipes==='object') ? m.recipes : {}; }
-  /* THE LADDER. Every concept climbs the same six rungs; each rung has a pool of two exercises that train the same thing,
+  /* THE LADDER. Every concept climbs the same eight rungs; each rung has a pool of two exercises that train the same thing,
      and the concept gets one of them (alternating between concepts and rungs so both get used). The level only decides
      which rungs a lesson uses: beginners start at recognition, advanced levels skip it and end in production. */
   const STAGES = [
-    ['mc_target_word','match_pairs'],               // 1 recognise the meaning
-    ['mc_fill_options','mc_correct_sentence'],      // 2 tell it apart in context
-    ['mc_audio_word','mc_native_word'],             // 3 hear it / pick the word (still single words, nothing to type)
-    ['order_es_en','dictation_word'],               // 4 build it: order a sentence, write what you hear
-    ['word_native_target','fill_typed'],            // 5 write it
-    ['write_sentence','answer_question']            // 6 produce it
+    ['mc_target_word','mc_native_word'],            // 1 recognise the word: "house" → casa / a) b) c) d), and casa → house / a) b) c) d)
+    ['mc_audio_word_native','mc_audio_word'],       // 2 hear it and pick the meaning (or the word)
+    ['match_pairs','match_word_audio'],             // 3 match
+    ['mc_fill_options','mc_correct_sentence'],      // 4 in context: the gap / the right sentence
+    ['mc_def_target_native','mc_def_target'],       // 5 definitions
+    ['order_es_en','dictation_word'],               // 6 build it: order a sentence, write what you hear
+    ['word_native_target','fill_typed'],            // 7 write it
+    ['write_sentence','answer_question']            // 8 produce it
   ];
-  const STAGE_NAMES = ['Recognise','Tell apart','Hear and pick','Build it','Write it','Produce'];
+  const STAGE_NAMES = ['Recognise the word','Hear it','Match','In context','Definitions','Build it','Write it','Produce'];
   // grammar patterns: recognise the form, correct it, produce it with a prompt, own sentence
   const G_STAGES = [['mc_correct_sentence','match_pairs'],['error_correction'],['rewrite_sentence','answer_question'],['write_sentence']];
   const G_NAMES = ['Recognise the form','Correct the error','Produce with a prompt','Own sentence'];
   // a rung listed twice gives the concept both exercises of that rung. Beginners get more, gentler exercises on fewer concepts:
   // nothing sentence-level (ordering) before the word itself has been recognised, heard and picked.
-  const WINDOW   = { A1:[0,0,1,2,4,4], A2:[0,1,2,4,4,5], B1:[1,2,3,4,4,5], B2:[1,3,4,4,5,5], C1:[3,4,4,5,5], C2:[4,4,5,5] };
+  const WINDOW   = { A1:[0,0,1,2,3,6,6], A2:[0,1,2,3,4,6,7], B1:[1,3,4,5,6,6,7], B2:[3,4,5,6,7,7], C1:[4,5,6,7,7], C2:[5,6,7,7] };
   const G_WINDOW = { A1:[0,1,3], A2:[0,1,3], B1:[1,2,3], B2:[1,2,3], C1:[1,2,3], C2:[1,2,3] };
   function stageList(level, grammar){
     const b = Levels.band(level), base = (grammar ? G_WINDOW : WINDOW)[b].slice(), n = (overrides()[b]||{}).n;
     if(grammar || !(n>=2 && n<=8) || n===base.length) return base;
     if(n<base.length) return Array.from({length:n}, (_,i)=>base[Math.round(i*(base.length-1)/(n-1))]);
     const mean = base.reduce((a,x)=>a+x,0)/base.length, out = base.slice();
-    [0,1,2,3,4,5].filter(x=>!out.includes(x)).sort((a,b2)=>Math.abs(a-mean)-Math.abs(b2-mean)).forEach(x=>{ if(out.length<n) out.push(x); });
-    while(out.length<n) out.push(5);
+    [0,1,2,3,4,5,6,7].filter(x=>!out.includes(x)).sort((a,b2)=>Math.abs(a-mean)-Math.abs(b2-mean)).forEach(x=>{ if(out.length<n) out.push(x); });
+    while(out.length<n) out.push(7);
     return out.sort((a,b2)=>a-b2);
   }
   function defaultsFor(level){ const i = LV.indexOf(Levels.band(level)); return { batch:BATCH[LV[i]], n:WINDOW[LV[i]].length }; }
@@ -3935,7 +3938,7 @@ function viewLessons(){
   const due = Stats.dueCounts(), n = due.dueNow + due.overdue;
   const hasStudied = activeConcepts().some(c=>Data.getSrs(c.id).repetitions>0);
   const practiceBtn = hasStudied ? `<button class="btn ghost" data-action="open-practice">Free practice</button>` : '';
-  const banner = `<div class="review-banner">
+  const banner = `<div class="review-banner${n>0 ? ' due' : ''}">
       <span class="rb-text">${n>0 ? `<strong>${n}</strong> concept${n===1?'':'s'} ready for review` : (hasStudied ? 'Nothing due. Want to refresh a few anyway?' : 'Start a lesson and your reviews will show up here.')}</span>
       ${n>0 ? `<button class="btn pill" data-action="start-review" data-mode="daily">Review →</button>` : (hasStudied ? `<button class="btn outline" data-action="start-review" data-mode="quick">Refresh a few →</button>` : '')}
       ${practiceBtn}

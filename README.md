@@ -83,27 +83,29 @@ La dificultad la fija la escalera del nivel de la lección (qué peldaños usa) 
 
 ### La escalera: qué ejercicios lleva una sesión
 
-Todos los conceptos suben **la misma escalera de 6 peldaños**, de reconocer a producir. Cada peldaño tiene **dos ejercicios** que entrenan lo mismo; un peldaño que aparece dos veces da al concepto los dos:
+Todos los conceptos suben **la misma escalera de 8 peldaños**, de reconocer a producir. Cada peldaño tiene **dos ejercicios** que entrenan lo mismo y el concepto recibe uno (se alternan entre conceptos); un peldaño que aparece dos veces da al concepto los dos:
 
 | Peldaño | Ejercicios |
 |---|---|
-| 1. Reconocer | significado con opciones · unir pares |
-| 2. Distinguir | hueco con opciones · elegir la frase correcta |
-| 3. Oír y elegir | audio → palabra con opciones · palabra en tu idioma → opciones (solo palabras sueltas, nada que escribir) |
-| 4. Construir | ordenar la frase · escribir lo que oyes |
-| 5. Escribir | traducción → escribir la palabra · hueco escrito |
-| 6. Producir | escribir una oración · responder una pregunta |
+| 1. Reconocer la palabra | «house» → opciones en tu idioma · «casa» → opciones en inglés (a, b, c, d) |
+| 2. Oírla | audio → opciones en tu idioma · audio → opciones en inglés |
+| 3. Unir | unir pares · unir palabras con audio |
+| 4. En contexto | hueco con opciones · elegir la frase correcta |
+| 5. Definiciones | definición en inglés → opciones en tu idioma · definición → opciones en inglés |
+| 6. Construir | ordenar la frase · escribir lo que oyes |
+| 7. Escribir | traducción → escribir la palabra · hueco escrito |
+| 8. Producir | escribir una oración · responder una pregunta |
 
-El **nivel** decide qué peldaños usa y cuántos conceptos lleva la sesión. Los niveles bajos reciben **más ejercicios, más suaves, sobre menos conceptos**, y nada a nivel de frase (ordenar) hasta que la palabra se reconoce, se oye y se elige:
+El **nivel** decide qué peldaños usa y cuántos conceptos lleva la sesión. Los niveles bajos empiezan con las dos opciones múltiples básicas y reciben más ejercicios sobre menos conceptos; nada a nivel de frase (ordenar) hasta B1:
 
 | Nivel | Peldaños (repetido = ambos ejercicios) | Ejercicios por concepto | Conceptos por sesión |
 |---|---|---|---|
-| A1 | 1·1·2·3·5·5 | 6 | 4 |
-| A2 | 1·2·3·5·5·6 | 6 | 5 |
-| B1 | 2·3·4·5·5·6 | 6 | 5 |
-| B2 | 2·4·5·5·6·6 | 6 | 5 |
-| C1 | 4·5·5·6·6 | 5 | 4 |
-| C2 | 5·5·6·6 | 4 | 4 |
+| A1 | 1·1·2·3·4·7·7 | 7 | 4 |
+| A2 | 1·2·3·4·5·7·8 | 7 | 5 |
+| B1 | 2·4·5·6·7·7·8 | 7 | 5 |
+| B2 | 4·5·6·7·8·8 | 6 | 5 |
+| C1 | 5·6·7·8·8 | 5 | 4 |
+| C2 | 6·7·8·8 | 4 | 4 |
 
 Si a un concepto le falta un dato para un ejercicio, usa el otro del peldaño; si ninguno se puede, se salta (siempre recibe al menos 2 ejercicios).
 
@@ -300,7 +302,7 @@ Ambas funciones usan tu API key de Gemini, hacen **una llamada por clic** y no g
 
 **Orden de la lección:** una sesión toma los conceptos nuevos en el orden exacto de la lección, sean gramática o vocabulario. Las lecciones del curso y las creadas con IA ya ponen la gramática primero.
 
-**Navegación en Home:** el banner de repaso se queda fijo arriba mientras haces scroll por las lecciones, y un botón redondo «volver arriba» aparece abajo a la derecha (en cualquier pantalla larga) cuando has bajado un buen tramo.
+**Navegación en Home:** el banner de repaso se queda fijo arriba mientras haces scroll por las lecciones, pero solo cuando hay conceptos por repasar (si no, se desplaza con la página), y un botón redondo «volver arriba» aparece abajo a la derecha (en cualquier pantalla larga) cuando has bajado un buen tramo.
 
 **Borrar varias lecciones a la vez:** en *Modules* (Home → Manage modules…) cada lección tiene una casilla y cada módulo una casilla para marcar todas sus lecciones. Con alguna marcada aparece una barra con «Delete selected». El diálogo permite borrar también sus conceptos (nunca los que use una lección que conservas) y descargar antes un JSON de respaldo.
 
