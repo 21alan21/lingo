@@ -363,6 +363,25 @@ Las lecturas se guardan en formato Anki: `食[た]べる`, `你[nǐ]好[hǎo]` (
 ### Módulos
 Las lecciones viven en módulos (carpetas con orden propio). En Home → «📂 Modules» puedes crear, renombrar, borrar y ordenar módulos con ↑↓, ordenar las lecciones dentro de cada uno y moverlas a otro módulo con el selector. Home sigue ese orden (y numera las lecciones en esa secuencia). Lo que ya tenías queda en el módulo «General» (no se puede borrar; al borrar otro módulo sus lecciones pasan ahí). Al importar una lección, puedes añadir el campo opcional `"module": "Nombre"` para que se coloque en ese módulo (se crea si no existe). Los módulos se guardan en el respaldo.
 
+### Cursos: agrupar módulos, ocultar y archivar
+
+En **Modules** cada idioma tiene su botón *New course*. Un curso agrupa módulos; dentro de cada módulo eliges su curso con el selector *Course*. Cada curso tiene un estado:
+
+- **Active**: se ve en Home y sus palabras se repasan.
+- **Hidden from Home**: no aparece en Home, pero sus palabras siguen saliendo en los repasos.
+- **Archived**: no aparece en Home y sus palabras quedan fuera de repasos, práctica libre y contadores. No se borra nada; al volver a *Active* todo sigue como estaba. Si un concepto también está en una lección de un curso activo, se sigue repasando.
+
+Borrar un curso no borra sus módulos ni lecciones, solo los deja sin agrupar. Los cursos se sincronizan con Drive (con lápidas, como los módulos) y la exportación de módulos incluye el nombre del curso. El plan de **Cursos (plan → lecciones)** crea solo su curso con el nombre del plan y mete en él sus módulos de unidad.
+
+### Modo oscuro
+
+En **Settings → Appearance** eliges *Same as device* (sigue el modo del sistema), *Light* o *Dark*. La elección se guarda solo en ese dispositivo (localStorage, clave `lf-theme`), no se sincroniza con Drive. Los colores son variables CSS (`--paper`, `--ink`, `--surface`…) redefinidas para el tema oscuro en `index.html`.
+
+### Cuadro de escritura único y explicaciones en bloque
+
+- Todos los ejercicios de escribir (completar el hueco escribiendo, traducir, dictado, corregir, escritura libre) usan el mismo cuadro de texto. En los guiados, Enter envía y Shift+Enter hace salto de línea; en la escritura libre, Enter hace salto de línea.
+- En el detalle de una lección, **Generar todas las explicaciones (N)** genera la explicación de la lección y la de cada concepto que aún no la tenga, una tras otra. Si falla (por ejemplo, límite de uso), se detiene y al pulsar de nuevo continúa donde quedó. Quedan guardadas y se leen sin internet.
+
 ### Calidad y seguridad de las lecciones
 - **Vista previa al importar:** antes de instalar un JSON ves cuántos conceptos son nuevos y cuáles **reemplazarían** los tuyos (con qué cambia: expresión, significado, traducción, ejemplos). Por defecto se instala **como copia** (ids nuevos, lo tuyo intacto). Máximo 400 conceptos por lección y 3 MB por archivo.
 - **Revisión automática (sin IA, sin internet):** avisa de HTML/enlaces/caracteres ocultos, textos enormes, significados vacíos o repetidos, ejemplos que no usan la expresión, sistema de escritura que no corresponde al idioma, duplicados, «mistakes» con wrong = correct. Disponible en la vista previa y en cada lección con «🔍 Check quality».
