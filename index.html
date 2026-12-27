@@ -200,6 +200,10 @@ rt{ruby-align:center;}
 }
 .blank-input:focus{outline:none;border-color:var(--indigo);}
 /* every typed answer (gap, word, sentence, production) is the same box */
+.mg-line{line-height:2.4;}
+.mg-line input.mg-input[type=text]{display:inline-block;width:auto;min-width:4.5em;max-width:100%;margin:0 4px;padding:2px 8px;border:none;border-bottom:2px solid var(--ink-faint);border-radius:0;background:var(--surface-2);font:inherit;line-height:1.3;height:auto;vertical-align:baseline;text-align:center;}
+.mg-line input.mg-input[type=text]:focus{outline:none;border-bottom-color:var(--teal);box-shadow:none;}
+.mg-line input.mg-input[readonly]{opacity:.85;}
 .answer-box{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:1rem;line-height:1.45;resize:vertical;}
 .answer-box:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.14);}
 .answer-box[readonly]{background:var(--paper-alt);}
@@ -421,6 +425,13 @@ ul.objectives li{margin:2px 0;}
 /* AI explanations */
 .ai-box{margin-top:18px;}
 .ai-box > summary{cursor:pointer;color:var(--indigo);font-weight:600;font-size:.88rem;padding:6px 0;}
+.ai-short{margin-top:16px;}
+.ai-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.ai-tag-register{background:var(--gold-soft);border-color:transparent;color:var(--ink);}
+.ai-tag-region{background:var(--indigo-soft);border-color:transparent;color:var(--ink);}
+.ai-key{margin:0;padding-left:12px;border-left:3px solid var(--indigo);font-size:.98rem;line-height:1.5;}
+.ai-more{margin-top:10px;}
+.ai-more > summary{cursor:pointer;color:var(--indigo);font-weight:600;font-size:.88rem;padding:4px 0;}
 .ai-body{background:var(--indigo-soft);border-radius:8px;padding:12px 14px;margin-top:8px;font-size:.9rem;}
 .ai-body h4{margin:12px 0 2px;font-size:.72rem;font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--indigo);}
 .ai-body h4:first-child{margin-top:0;}
@@ -1355,6 +1366,7 @@ const JSONImporter = {
           if(!bare && (typeof e.blank!=='string' || !e.blank || e.text.indexOf(e.blank)<0)) errors.push(`${at}: "blank" debe ser un fragmento que aparezca exactamente en "text".`);
           if(!bare && (!Array.isArray(e.answers) || !e.answers.length || e.answers.some(a=>typeof a!=='string' || !a.trim()))) errors.push(`${at}: "answers" debe ser un array de textos no vacíos.`);
           ['hint','translation'].forEach(k=>{ if(e[k]!==undefined && typeof e[k]!=='string') errors.push(`${at}: "${k}" debe ser un texto.`); });
+          if(e.blanks!==undefined && !Exercise.gapsOf(e)) errors.push(`${at}: "blanks" debe ser un array de 2 a 4 fragmentos que aparezcan en "text", en el mismo orden.`);
           if(e.accepted!==undefined && !(e.accepted && typeof e.accepted==='object' && !Array.isArray(e.accepted) && Object.values(e.accepted).every(a=>Array.isArray(a) && a.every(x=>typeof x==='string' && x.trim())))) errors.push(`${at}: "accepted" debe ser un objeto con arrays de textos (por tipo de ejercicio).`);
           if(e.distractors!==undefined){
             if(!Array.isArray(e.distractors) || e.distractors.some(d=>typeof d!=='string' || !d.trim())) errors.push(`${at}: "distractors" debe ser un array de textos no vacíos.`);
@@ -1696,21 +1708,21 @@ Concept type: ${String(c.type).replace('_',' ')}
 Expression: ${c.expression}
 Meaning: ${c.meaning}
 ${c.patterns && c.patterns.length ? 'Patterns: '+c.patterns.join(' | ')+'\n' : ''}${ex ? 'Examples:\n'+ex+'\n' : ''}
-Explain this concept so the learner can USE it, not just recognise it. Be concise and concrete.
+Explain this concept so the learner can USE it, not just recognise it. Be short and concrete; leave a field empty ("" or []) when it adds nothing. For a grammar pattern, "usage" covers its form and when to use it.
 Return ONLY a JSON object with exactly these keys:
-{"usage": "when and in what contexts it is used (2-3 sentences)",
- "register": "formality and tone, one short sentence",
- "grammar": "the grammatical pattern: structure, word order, prepositions, separability, tenses, etc. (2-3 sentences)",
- "pitfalls": ["2-3 typical mistakes for a ${cfg.nativeLang} speaker, each as: wrong form -> why it is wrong"],
- "contrast": "how it differs from the closest ${cfg.nativeLang} equivalent or from a similar expression (1-2 sentences)"}`;
+{"usage": "the key idea: when and in what contexts it is used. MAX 2 short sentences (about 30 words), no repetition of the meaning",
+ "register": "ONLY if it is NOT neutral: one or two words such as formal, informal, slang, literary, technical, vulgar. Otherwise \"\"",
+ "region": "ONLY if the word or phrase belongs to one specific region or country (for example British, American, Australian, Mexican, Rioplatense). Otherwise \"\" (most expressions are not regional)",
+ "etymology": "where it comes from, 1-2 sentences, only if you are confident and it helps remember it. Otherwise \"\"",
+ "pitfalls": ["0-2 typical mistakes for a ${cfg.nativeLang} speaker, each as: wrong form -> why it is wrong. [] if none is likely"]}`;
   }
   function parseExplanation(text){
     const o = parseJson(text);
     const out = {
-      usage:str(o.usage), register:str(o.register), grammar:str(o.grammar), contrast:str(o.contrast),
+      v:2, usage:str(o.usage), register:str(o.register), region:str(o.region), etymology:str(o.etymology),
       pitfalls: Array.isArray(o.pitfalls) ? o.pitfalls.map(str).filter(Boolean) : []
     };
-    if(!out.usage && !out.grammar) throw new Error('La respuesta no tiene el formato esperado.');
+    if(!out.usage) throw new Error('La respuesta no tiene el formato esperado.');
     return out;
   }
   async function explain(conceptId){
@@ -1959,7 +1971,9 @@ If the tapped text is not a real word of the target language, return an empty "t
   const strList = (v, n) => (Array.isArray(v) ? v : []).map(str).filter(Boolean).slice(0, n);
   function cleanExample(e, grammar){
     if(!e || typeof e!=='object') return null;
-    const text = str(e.text), blank = str(e.blank);
+    const text = str(e.text); let blank = str(e.blank);
+    const blanksIn = strList(e.blanks, 4), multi = Exercise.gapsOf({ text, blanks:blanksIn }) ? blanksIn : null;
+    if(multi && !blank) blank = multi[0];
     if(grammar && !blank){ if(!text) return null; const g = { text }; if(str(e.translation)) g.translation = str(e.translation); return g; }   // grammar: sentence + translation only
     if(!text || !blank || text.indexOf(blank)<0) return null;
     let answers = strList(e.answers, 6);
@@ -1968,6 +1982,7 @@ If the tapped text is not a real word of the target language, return an empty "t
     const same = (a,b)=>Utils.looseNormalize(a)===Utils.looseNormalize(b);
     const ds = Array.from(new Set(strList(e.distractors, 8))).filter(d=>!answers.some(a=>same(a,d))).slice(0,3);
     const out = { text, blank, answers };
+    if(multi && multi[0]===blank) out.blanks = multi;
     if(str(e.hint)) out.hint = str(e.hint);
     if(str(e.translation)) out.translation = str(e.translation);
     if(ds.length) out.distractors = ds;
@@ -2016,7 +2031,8 @@ If the tapped text is not a real word of the target language, return an empty "t
      "answers": [the blank, plus other equally correct wordings],
      "hint": a short clue in the target language that does NOT reveal the answer,
      "translation": the sentence in ${native},
-     "distractors": [3 wrong options with the same shape as the blank, each clearly wrong in this sentence]
+     "distractors": [3 wrong options with the same shape as the blank, each clearly wrong in this sentence],
+     "blanks": OPTIONAL, only for a structure whose parts go together (if + past ... would + verb; used to ... didn't use to): all the parts in order, each copied from "text"; the first one is "blank". Leave it out otherwise
   }],
   "commonMistakes": [0-2 of {"wrong": a full sentence with a mistake a ${native} speaker typically makes, "correct": the same sentence corrected}],
   "questions": [1-2 of {"question": a short open question in the target language that a learner can only answer naturally by using the expression, "sample": one model answer that uses it}],
@@ -2636,7 +2652,7 @@ const Auto = {
   reveal(ex){
     if(ex.type==='match' || ex.type==='production' || ex.type==='speak') return null;
     const a0 = (ex.answers && ex.answers[0]) || '';
-    if(ex.type==='fill_blank' || (ex.type==='multiple_choice' && ex.raw && ex.raw.text)) return (ex.raw && ex.raw.text) || a0;
+    if(ex.type==='fill_blank' || ex.type==='multi_gap' || (ex.type==='multiple_choice' && ex.raw && ex.raw.text)) return (ex.raw && ex.raw.text) || a0;
     if(['translate','dictation','error_correction','word_order','choose_correct'].includes(ex.type)) return a0;
     return ex.concept.expression;
   },
@@ -2751,6 +2767,7 @@ const Recipes = (function(){
     ['dictation_word','semi','word_write','Audio of a word → write it',1,['dictation_sentence','fill_typed']],
     ['dictation_sentence','semi','dictation','Audio of a sentence → write it',1,['fill_typed']],
     ['fill_typed','semi','fill_blank','Fill the gap (typed)',1,['translate_sentence']],
+    ['multi_gap','semi','multi_gap','Fill several gaps of one sentence (typed)',1,['fill_typed']],
     ['def_to_word','semi','word_write','Definition → write the word',1,['fill_typed']],
     ['error_correction','semi','error_correction','Correct the error',1,['fill_typed']],
     ['write_sentence','free','production','Write a sentence with the expression',1,[]],
@@ -2766,38 +2783,68 @@ const Recipes = (function(){
   /* THE LADDER. Every concept climbs the same eight rungs; each rung has a pool of two exercises that train the same thing,
      and the concept gets one of them (alternating between concepts and rungs so both get used). The level only decides
      which rungs a lesson uses: beginners start at recognition, advanced levels skip it and end in production. */
-  const STAGES = [
-    ['mc_target_word','mc_native_word'],            // 1 recognise the word: "house" → casa / a) b) c) d), and casa → house / a) b) c) d)
-    ['mc_audio_word_native','mc_audio_word'],       // 2 hear it and pick the meaning (or the word)
-    ['match_pairs','match_word_audio'],             // 3 match
-    ['mc_fill_options','mc_correct_sentence'],      // 4 in context: the gap / the right sentence
-    ['mc_def_target_native','mc_def_target'],       // 5 definitions
-    ['order_es_en','dictation_word'],               // 6 build it: order a sentence, write what you hear
-    ['word_native_target','fill_typed'],            // 7 write it
-    ['write_sentence','answer_question']            // 8 produce it
-  ];
-  const STAGE_NAMES = ['Recognise the word','Hear it','Match','In context','Definitions','Build it','Write it','Produce'];
-  // grammar patterns: recognise the form, correct it, produce it with a prompt, own sentence
-  const G_STAGES = [['mc_correct_sentence','match_pairs'],['error_correction'],['rewrite_sentence','answer_question'],['write_sentence']];
-  const G_NAMES = ['Recognise the form','Correct the error','Produce with a prompt','Own sentence'];
-  // a rung listed twice gives the concept both exercises of that rung. Beginners get more, gentler exercises on fewer concepts:
-  // nothing sentence-level (ordering) before the word itself has been recognised, heard and picked.
-  const WINDOW   = { A1:[0,0,1,2,3,6,6], A2:[0,1,2,3,4,6,7], B1:[1,3,4,5,6,6,7], B2:[3,4,5,6,7,7], C1:[4,5,6,7,7], C2:[5,6,7,7] };
-  const G_WINDOW = { A1:[0,1,3], A2:[0,1,3], B1:[1,2,3], B2:[1,2,3], C1:[1,2,3], C2:[1,2,3] };
+  /* THE LADDERS. Every level has its own ladder (vocabulary and grammar), rung by rung from easiest to hardest. A rung is a pool of exercises that
+     train the same thing; each concept gets one of them (they rotate between concepts, and a rung that cannot be built for a concept is skipped).
+     Beginners get more recognition and listening; higher levels drop the easy rungs and spend the time on writing and producing. */
+  const R = (name, pool) => ({ name, pool });
+  const V = {
+    recognise: ['mc_target_word','mc_native_word'],
+    recogniseBack: ['mc_native_word','mc_target_word'],         // same pool, other order: with both rungs a beginner gets the word in both directions
+    hear: ['mc_audio_word_native','mc_audio_word','mc_word_audio'],
+    match: ['match_pairs','match_word_audio','match_native_target','match_target_native'],
+    matchDef: ['match_pairs','match_word_audio','match_native_target','match_target_native','match_target_def'],
+    context: ['mc_fill_options','mc_correct_sentence','mc_gap_audio'],
+    defs: ['mc_def_target_native','mc_def_target','mc_def_native','match_target_def'],
+    build: ['order_es_en','dictation_word','order_audio_en','dictation_sentence'],
+    writeEasy: ['word_native_target','fill_typed'],
+    write: ['word_native_target','fill_typed','def_to_word','translate_sentence','multi_gap','error_correction'],
+    produce: ['write_sentence','answer_question','rewrite_sentence'],
+    produceB: ['answer_question','rewrite_sentence','write_sentence']
+  };
+  const LEVEL_LADDER = {
+    A1: [R('Recognise the word',V.recognise), R('Recognise it the other way',V.recogniseBack), R('Hear it',V.hear), R('Match',V.match), R('In context',V.context), R('Write it',V.writeEasy)],
+    A2: [R('Recognise the word',V.recognise), R('Hear it',V.hear), R('Match',V.matchDef), R('In context',V.context), R('Write it',V.write), R('Produce',V.produce)],
+    B1: [R('Hear it',V.hear), R('In context',V.context), R('Definitions',V.defs), R('Build it',V.build), R('Write it',V.write), R('Produce',V.produce)],
+    B2: [R('In context',V.context), R('Definitions',V.defs), R('Build it',V.build), R('Write it',V.write), R('Produce',V.produce)],
+    C1: [R('Definitions',V.defs), R('Build it',V.build), R('Write it',V.write), R('Produce',V.produce)],
+    C2: [R('Build it',V.build), R('Write it',V.write), R('Produce',V.produce), R('Produce again',V.produceB)]
+  };
+  // rungs a learner can add with "exercises per concept" when it is larger than the level's own ladder (kept in this order of difficulty)
+  const MORE = [R('Recognise the word',V.recognise), R('Hear it',V.hear), R('Match',V.match), R('In context',V.context), R('Definitions',V.defs), R('Build it',V.build), R('Write it',V.write), R('Produce',V.produce)];
+  const G = {
+    recognise: ['mc_correct_sentence','mc_fill_options','mc_gap_audio'],
+    build: ['order_es_en','order_audio_en'],
+    complete: ['fill_typed','translate_sentence','multi_gap','dictation_sentence'],
+    correct: ['error_correction'],
+    guided: ['rewrite_sentence','answer_question'],
+    own: ['write_sentence'],
+    guidedOwn: ['rewrite_sentence','answer_question','write_sentence']
+  };
+  const G_LEVEL_LADDER = {
+    A1: [R('Recognise the form',G.recognise), R('Build the sentence',G.build), R('Complete the gap',G.complete), R('Own sentence',G.own)],
+    A2: [R('Recognise the form',G.recognise), R('Build the sentence',G.build), R('Complete the gap',G.complete), R('Correct the error',G.correct), R('Own sentence',G.own)],
+    B1: [R('Recognise the form',G.recognise), R('Build the sentence',G.build), R('Complete the gap',G.complete), R('Correct the error',G.correct), R('Produce',G.guidedOwn)],
+    B2: [R('Build the sentence',G.build), R('Complete the gap',G.complete), R('Correct the error',G.correct), R('Produce with a prompt',G.guided), R('Own sentence',G.own)],
+    C1: [R('Complete the gap',G.complete), R('Correct the error',G.correct), R('Produce with a prompt',G.guided), R('Own sentence',G.own)],
+    C2: [R('Complete the gap',G.complete), R('Correct the error',G.correct), R('Produce with a prompt',G.guided), R('Own sentence',G.own)]
+  };
+  const G_MORE = [R('Recognise the form',G.recognise), R('Build the sentence',G.build), R('Complete the gap',G.complete), R('Correct the error',G.correct), R('Produce with a prompt',G.guided), R('Own sentence',G.own)];
+  /* the rungs of one level; "exercises per concept" (n) trims the ladder evenly (first and last rung stay) or adds rungs from the full list */
   function stageList(level, grammar){
-    const b = Levels.band(level), base = (grammar ? G_WINDOW : WINDOW)[b].slice(), n = (overrides()[b]||{}).n;
-    if(grammar || !(n>=2 && n<=8) || n===base.length) return base;
+    const b = Levels.band(level), base = (grammar ? G_LEVEL_LADDER : LEVEL_LADDER)[b].slice(), n = (overrides()[b]||{}).n;
+    if(!(n>=2 && n<=8) || n===base.length) return base;
     if(n<base.length) return Array.from({length:n}, (_,i)=>base[Math.round(i*(base.length-1)/(n-1))]);
-    const mean = base.reduce((a,x)=>a+x,0)/base.length, out = base.slice();
-    [0,1,2,3,4,5,6,7].filter(x=>!out.includes(x)).sort((a,b2)=>Math.abs(a-mean)-Math.abs(b2-mean)).forEach(x=>{ if(out.length<n) out.push(x); });
-    while(out.length<n) out.push(7);
-    return out.sort((a,b2)=>a-b2);
+    const more = grammar ? G_MORE : MORE, names = base.map(r=>r.name), out = base.slice();
+    more.filter(r=>!names.includes(r.name)).forEach(r=>{ if(out.length<n) out.push(r); });
+    if(!grammar) while(out.length<n) out.push(more[more.length-1]);   // a grammar ladder never repeats a rung: it tops out at the rungs it has
+    const order = more.map(r=>r.name), rank = r => { const k = order.indexOf(r.name==='Recognise it the other way' ? 'Recognise the word' : r.name); return k<0 ? order.length : k; };
+    return out.map((r,i)=>({r,i})).sort((x,y)=>rank(x.r)-rank(y.r) || x.i-y.i).map(x=>x.r);
   }
-  function defaultsFor(level){ const i = LV.indexOf(Levels.band(level)); return { batch:BATCH[LV[i]], n:WINDOW[LV[i]].length }; }
+  function defaultsFor(level){ const b = Levels.band(level); return { batch:BATCH[b], n:LEVEL_LADDER[b].length }; }
   function get(level){
     const b = Levels.band(level), d = defaultsFor(b), o = overrides()[b] || {};
     const batch = (o.batch>=2 && o.batch<=15) ? o.batch : d.batch, n = (o.n>=2 && o.n<=8) ? o.n : d.n;
-    return { level:b, batch, n, stages:stageList(b, false), total:stageList(b, false).length };
+    return { level:b, batch, n, stages:stageList(b, false), gstages:stageList(b, true), total:stageList(b, false).length };
   }
   function save(level, batch, n){
     const m = Data.meta(); m.recipes = m.recipes || {};
@@ -2818,8 +2865,9 @@ const Recipes = (function(){
   // such as pronouns. Whether an exercise can be built is still decided by the fields the concept has.
   const isGrammar = c => !!c && c.type==='grammar_pattern';
   const simpleItem = c => { const x = String(c.expression||'').trim(); return !!x && x.split(/\s+/).length<=3 && !/[()+…]|\.\.\./.test(x); };
-  const GRAMMAR_OK = ['mc_correct_sentence','error_correction','rewrite_sentence','answer_question','write_sentence','read_aloud'];
+  const GRAMMAR_OK = ['mc_correct_sentence','error_correction','rewrite_sentence','answer_question','write_sentence','read_aloud','mc_fill_options','order_es_en','translate_sentence','fill_typed','multi_gap','order_audio_en','dictation_sentence','mc_gap_audio'];
   const grammarAllows = (id, c) => GRAMMAR_OK.includes(id) || (/^match_(pairs|native_target|target_native)$/.test(id) && simpleItem(c));
+  const speakMode = () => { try{ const m = Data.settings().speak; return ['off','some','all'].includes(m) ? m : 'some'; }catch(e){ return 'some'; } };
   function feasible(id, c, all, strict){
     if(isGrammar(c) && !grammarAllows(id, c)) return false;
     const U = Exercise.uniqueTexts, R = Exercise.ranked, ex = c.examples || [];
@@ -2834,7 +2882,7 @@ const Recipes = (function(){
       case 'mc_def_target_native': return !!c.meaning && !!c.translation && trOpts();
       case 'mc_def_target': return !!c.meaning && exprOpts();
       case 'mc_correct_sentence': case 'error_correction': return (c.commonMistakes||[]).some(Exercise.usableMistake);
-      case 'mc_fill_options': return ex.length>0 && Exercise.hasOptionsFor('multiple_choice', c, all);
+      case 'mc_fill_options': return (isGrammar(c) ? ex.some(e=>e.blank) : ex.length>0) && Exercise.hasOptionsFor('multiple_choice', c, all);
       case 'mc_audio_word': return anyOthers();
       case 'mc_audio_word_native': return !!c.translation && trOpts();
       case 'mc_word_audio': return anyOthers();
@@ -2842,17 +2890,18 @@ const Recipes = (function(){
       case 'order_es_en': return ex.some(e=>e.translation && words(e));
       case 'order_audio_en': return ex.some(words);
       case 'translate_sentence': return ex.some(e=>e.translation && e.text.split(' ').length>=2);
-      case 'dictation_sentence': case 'fill_typed': return ex.length>0;
+      case 'dictation_sentence': case 'fill_typed': return isGrammar(c) && id==='fill_typed' ? ex.some(e=>e.blank) : ex.length>0;
       case 'match_pairs': case 'match_target_native': case 'match_native_target': return !!c.translation && Exercise.matchOthers(c, all, 'translation', strict).length>=2;
       case 'match_word_audio': return Exercise.matchOthers(c, all, 'expression', strict).length>=2;
       case 'match_target_def': return !!c.meaning && Exercise.matchOthers(c, all, 'meaning', strict).length>=2;
       case 'word_native_target': return !!c.translation && Exercise.typable(c);
       case 'dictation_word': return Exercise.typable(c);
+      case 'multi_gap': return ex.some(e=>!!Exercise.gapsOf(e));
       case 'def_to_word': return !!c.meaning && Exercise.typable(c);
       case 'answer_question': return (c.questions||[]).some(q=>q && q.question);
       case 'rewrite_sentence': return Exercise.rewritesOf(c).length>0;
       case 'write_sentence': return true;
-      case 'read_aloud': return Recorder.supported && AI.hasKey() && ex.some(e=>e && e.text && e.text.trim().length>=6);
+      case 'read_aloud': return speakMode()!=='off' && Recorder.supported && AI.hasKey() && ex.some(e=>e && e.text && e.text.trim().length>=6);
     }
     return false;
   }
@@ -2866,21 +2915,24 @@ const Recipes = (function(){
   function plan(level, queue, all){
     const out = {};
     queue.forEach((c,qi)=>{
-      const grammar = isGrammar(c), pools = grammar ? G_STAGES : STAGES, chosen = [];
+      const grammar = isGrammar(c), chosen = [];
       stageList(level, grammar).forEach((st,k)=>{
-        const pool = pools[st], first = (qi+k) % pool.length;                 // the two exercises of a rung alternate between concepts and rungs
+        const pool = st.pool, first = (qi+k) % pool.length;                 // the two exercises of a rung alternate between concepts and rungs
         const pick = pool.map((_,j)=>pool[(first+j)%pool.length]).find(id=>!chosen.includes(id) && TYPES[id].impl && feasible(id, c, all));
         if(pick) chosen.push(pick);
       });
       // a concept always gets at least two exercises, even if the data it has cannot build its rungs
       ['fill_typed','write_sentence'].forEach(id=>{ if(chosen.length<2 && !chosen.includes(id) && feasible(id, c, all)) chosen.push(id); });
+      // speaking: one read-aloud at the very end, only with a microphone and a key, and only as often as the setting says
+      const sm = speakMode();
+      if(sm!=='off' && (sm==='all' || qi%3===0) && !chosen.includes('read_aloud') && TYPES.read_aloud.impl && feasible('read_aloud', c, all)) chosen.push('read_aloud');
       out[c.id] = chosen;
     });
     return out;
   }
   /* spaced reviews: one exercise per concept, drawn from the concept's own level recipe */
   // Active recall: the learner must produce or type the answer, with no options to pick from. Reviews are built from these.
-  const RECALL = ['word_native_target','dictation_word','def_to_word','translate_sentence','dictation_sentence','fill_typed','error_correction'];
+  const RECALL = ['multi_gap','word_native_target','dictation_word','def_to_word','translate_sentence','dictation_sentence','fill_typed','error_correction'];
   const RECALL_ALL = RECALL.concat(['answer_question','rewrite_sentence','write_sentence']);
   const isRecall = id => RECALL_ALL.includes(id);
   // Spaced reviews stay active recall (typing / producing), but the difficulty climbs with the concept's interval:
@@ -2893,10 +2945,10 @@ const Recipes = (function(){
     ['error_correction','translate_sentence','dictation_sentence']        // interval 5 and up
   ];
   const GRAMMAR_LADDER = [
-    ['error_correction'],                                                 // interval 1: correct the error (reviews are always active)
-    ['error_correction','rewrite_sentence'],                              // interval 2
+    ['fill_typed','error_correction'],                                    // interval 1: complete the gap or correct the error (reviews are always active)
+    ['translate_sentence','error_correction','multi_gap'],                // interval 2
     ['rewrite_sentence','answer_question'],                               // interval 3-4: produce it with a prompt
-    ['write_sentence','answer_question','rewrite_sentence']               // interval 5 and up: own sentence
+    ['write_sentence','answer_question','rewrite_sentence','translate_sentence','multi_gap']   // interval 5 and up: own sentence
   ];
   const rungFor = srs => { const d = srs ? (srs.interval||1) : 1; return d<=1 ? 0 : d<=2 ? 1 : d<=4 ? 2 : 3; };
   function sampleForReview(c, srs, all, avoid){
@@ -2912,7 +2964,7 @@ const Recipes = (function(){
     if(avoid && ids.length>1) ids = ids.filter(id=>id!==avoid);
     return ids.length ? ids[rep0 % ids.length] : 'write_sentence';
   }
-  return { LV, FAMS, ORDER, TYPES, isGrammar, get, defaultsFor, setBatch, setSteps, reset, STAGES, STAGE_NAMES, G_STAGES, G_NAMES, stageList, feasible, resolve, plan, sampleForReview, isRecall, RECALL };
+  return { speakMode, LV, FAMS, ORDER, TYPES, isGrammar, get, defaultsFor, setBatch, setSteps, reset, LEVEL_LADDER, G_LEVEL_LADDER, stageList, feasible, resolve, plan, sampleForReview, isRecall, RECALL };
 })();
 
 /* =========================================================
@@ -3010,6 +3062,18 @@ const SRS = {
 const Exercise = {
   usableMistake(m){ return !!(m && m.wrong && m.correct && Utils.looseNormalize(m.wrong)!==Utils.looseNormalize(m.correct)); },
   // Picks an item that has not been used yet in this session; once all were used, starts a new round.
+  // an example with several gaps: "blanks" lists them in the order they appear in the sentence (2 to 4)
+  gapsOf(e){
+    if(!e || !Array.isArray(e.blanks) || e.blanks.length<2 || e.blanks.length>4) return null;
+    let pos = 0;
+    for(const b of e.blanks){ if(typeof b!=='string' || !b.trim()) return null; const i = String(e.text||'').indexOf(b, pos); if(i<0) return null; pos = i + b.length; }
+    return e.blanks;
+  },
+  multiParts(e){
+    const parts = []; let pos = 0;
+    e.blanks.forEach(b=>{ const i = e.text.indexOf(b, pos); parts.push(e.text.slice(pos, i)); pos = i + b.length; });
+    parts.push(e.text.slice(pos)); return parts;
+  },
   pickFresh(arr, used, ok){
     let idxs = arr.map((_,i)=>i).filter(i=>!ok || ok(arr[i]));
     if(!idxs.length) idxs = arr.map((_,i)=>i);
@@ -3172,6 +3236,11 @@ const Exercise = {
       case 'rewrite_sentence': {
         const r = Exercise.pickFresh(Exercise.rewritesOf(concept), bucket('rw:'+concept.id), null); if(!r) return null;
         return base('production', { prompt:r.original, hintLine: concept.type==='grammar_pattern' ? `Say it another way, keeping the meaning, using this pattern: ${E}` : `Rewrite it keeping the meaning, using "${E}".`, reference:r.sample||'', task:'The learner had to rewrite this sentence, keeping its meaning, and use the concept: "'+r.original+'"' });
+      }
+      case 'multi_gap': {
+        const ex = Exercise.pickFresh((concept.examples||[]).filter(e=>Exercise.gapsOf(e)), bucket('ex:'+concept.id), null); if(!ex) return null;
+        const parts = Exercise.multiParts(ex);
+        return base('multi_gap', { parts, prompt:parts.join('______'), answers:[ex.blanks.join(' | ')], raw:ex });
       }
       case 'order_es_en': case 'order_audio_en': {
         const min = opts.minWords || 4;
@@ -3667,26 +3736,26 @@ document.addEventListener('keydown', e=>{
 
 
 /* ---------- AI explanation block ---------- */
-function explanationBodyHtml(x){
-  const sec = (title, text) => text ? `<h4>${title}</h4><p>${Utils.escapeHtml(text)}</p>` : '';
-  return `<div class="ai-body">
-    ${sec('Uso y contexto', x.usage)}
-    ${sec('Registro', x.register)}
-    ${sec('Gramática', x.grammar)}
-    ${x.pitfalls && x.pitfalls.length ? `<h4>Errores típicos</h4><ul>${x.pitfalls.map(p=>`<li>${Utils.escapeHtml(p)}</li>`).join('')}</ul>` : ''}
-    ${sec('Contraste', x.contrast)}
-  </div>`;
+/* Explanation, short first: the key idea (and, for new-style explanations, register and region as small tags) is always visible;
+   typical mistakes and the origin of the word sit behind "Ver más". Old explanations keep working: their grammar/contrast text is simply no longer shown. */
+function explanationHtml(c, open){
+  const x = c.explanation, e = Utils.escapeHtml;
+  const tags = x.v>=2 ? [x.register && ['register', x.register], x.region && ['region', x.region]].filter(Boolean) : [];
+  const etym = x.etymology || c.etymology || '';
+  const pits = (x.pitfalls||[]).slice(0,x.v>=2 ? 2 : 3);
+  const more = (pits.length ? `<h4>Errores típicos</h4><ul>${pits.map(p=>`<li>${e(p)}</li>`).join('')}</ul>` : '') + (etym ? `<h4>Etimología</h4><p>${e(etym)}</p>` : '');
+  return `${tags.length ? `<div class="ai-tags">${tags.map(t=>`<span class="pill ai-tag-${t[0]}">${e(t[1])}</span>`).join('')}</div>` : ''}
+    ${x.usage ? `<p class="ai-key">${e(x.usage)}</p>` : ''}
+    ${more ? `<details class="ai-more"${open?' open':''}><summary>Ver más</summary><div class="ai-body">${more}</div></details>` : ''}`;
 }
 
-/* inner = contents of the container; expanded = detail page (always open) vs. session cards (collapsed) */
 function aiExplainInner(c, expanded){
-  const x = c.explanation;
-  if(x){
+  if(c.explanation){
     const regen = expanded ? `<div class="btn-row" style="margin-top:8px;"><button class="btn ghost" data-action="ai-explain" data-id="${c.id}" data-expanded="1" data-regen="1">${ic('refresh')}Regenerar</button></div>` : '';
-    if(expanded) return `<h3 class="cx-sec">Explicación</h3>${explanationBodyHtml(x)}${regen}`;
-    return `<details class="ai-box"><summary>Ver explicación</summary>${explanationBodyHtml(x)}</details>`;
+    return `${expanded ? '<h3 class="cx-sec">Explicación</h3>' : ''}<div class="ai-short">${explanationHtml(c, expanded)}</div>${regen}`;
   }
-  return `<div class="ai-box"><button class="btn secondary" data-action="ai-explain" data-id="${c.id}" ${expanded?'data-expanded="1"':''}>${ic('sparkles')}Explicar con IA</button></div>`;
+  const et = c.etymology ? `<details class="ai-more"><summary>Ver más</summary><div class="ai-body"><h4>Etimología</h4><p>${Utils.escapeHtml(c.etymology)}</p></div></details>` : '';
+  return `<div class="ai-box"><button class="btn secondary" data-action="ai-explain" data-id="${c.id}" ${expanded?'data-expanded="1"':''}>${ic('sparkles')}Explicar con IA</button></div>${et}`;
 }
 function aiExplainHtml(c, expanded){
   return `<div id="aiHost_${c.id}" class="ai-host">${aiExplainInner(c, expanded)}</div>`;
@@ -3820,8 +3889,6 @@ function viewConceptDetail(id){
       ${c.patterns.length?`<p class="faint" style="margin-top:12px;"><strong>Patterns:</strong> ${c.patterns.map(Utils.escapeHtml).join(' · ')}</p>`:''}
 
       ${cxExamplesHtml(c, c.examples||[], 'Examples')}
-
-      ${c.etymology?`<h3 class="cx-sec">Where it comes from</h3><p class="muted">${Utils.escapeHtml(c.etymology)}</p>`:''}
 
       ${c.commonMistakes.length?`<h3 class="cx-sec">Common mistakes</h3>
       ${c.commonMistakes.map(m=>`<div class="cx-mistake"><div class="bad">${ic('x')}${Utils.escapeHtml(m.wrong)}</div><div class="good">${ic('check')}${Utils.escapeHtml(m.correct)}</div></div>`).join('')}`:''}
@@ -4328,6 +4395,7 @@ function exampleRowHtml(ex, idx){
       <div><label>Blank *<span class="faint"> (exact part of the sentence)</span></label><input type="text" data-f="blank" value="${e(x.blank||'')}"></div>
       <div><label>Also accepted <span class="faint">(comma separated)</span></label><input type="text" data-f="answers" value="${e((x.answers||[]).filter(a=>a!==x.blank).join(', '))}"></div>
     </div>
+    <label>More gaps <span class="faint">(optional · the other parts of the sentence, in order, comma separated)</span></label><input type="text" data-f="moregaps" value="${e((x.blanks||[]).slice(1).join(', '))}" placeholder="would">
     <label>Reading <span class="faint">(optional · furigana / pinyin, e.g. 食[た]べる)</span></label><input type="text" data-f="ruby" value="${e(x.ruby||'')}">
     <label>Translation</label><input type="text" data-f="translation" value="${e(x.translation||'')}">
     <div class="grid-2">
@@ -4422,6 +4490,8 @@ function collectConcept(form, prev){
     const distractors = Array.from(new Set(edCsv(f('distractors'))));
     if(distractors.some(d=>answers.some(a=>norm(a)===norm(d)))){ errors.push('Example '+(i+1)+': a wrong option is also a right answer.'); return; }
     const out = { text, blank, answers };
+    const more = edCsv(f('moregaps'));
+    if(more.length){ const b = [blank].concat(more); if(!Exercise.gapsOf({ text, blanks:b })){ errors.push('Example '+(i+1)+': the other gaps must appear in the sentence, after the blank and in order.'); return; } out.blanks = b; }
     if(f('translation')) out.translation = f('translation');
     if(f('hint')) out.hint = f('hint');
     if(f('ruby')){ if(!Ruby.valid(f('ruby'), text)){ errors.push('Example '+(i+1)+': the reading must equal the sentence once the [brackets] are removed.'); return; } out.ruby = f('ruby'); }
@@ -4551,6 +4621,12 @@ function viewSettings(){
       <select id="setTheme"><option value="system" ${theme==='system'?'selected':''}>Same as device</option><option value="light" ${theme==='light'?'selected':''}>Light</option><option value="dark" ${theme==='dark'?'selected':''}>Dark</option></select>
     </div>
     <div class="card">
+      <h2>Speaking exercises</h2>
+      <label for="setSpeak">Read aloud at the end of a concept's exercises</label>
+      <select id="setSpeak"><option value="off">Off</option><option value="some">Some (1 in 3 concepts)</option><option value="all">All concepts</option></select>
+      <p class="faint" style="margin-top:8px;">Needs a microphone and a Gemini key. They are not graded and never change your schedule. ${AI.hasKey() && Recorder.supported ? '' : '<strong>Not available right now:</strong> ' + (Recorder.supported ? 'add a Gemini key in Settings.' : 'this browser has no microphone recording.')}</p>
+    </div>
+    <div class="card">
       <h2>Voice &amp; TTS</h2>
       <label>Language <span class="faint">(voice, speed and pitch are saved for each language)</span></label>
       <select id="setLang">
@@ -4639,7 +4715,10 @@ function recipeEditorHtml(){
   const lab = id => Recipes.TYPES[id].label;
   return `
     <div class="tagset" style="margin:8px 0 4px;">${Recipes.LV.map(l=>`<button class="pill ${l===recipeLevel?'indigo':''}" data-action="recipe-level" data-level="${l}">${l}</button>`).join('')}</div>
-    <ol class="rc-ladder" style="margin:8px 0 4px;padding-left:20px;">${R.stages.map(st=>`<li style="margin-bottom:6px;"><strong>${e(Recipes.STAGE_NAMES[st])}</strong><br><span class="faint">${Recipes.STAGES[st].map(id=>e(lab(id))).join('  ·  ')}</span></li>`).join('')}</ol>
+    <h4 style="margin:10px 0 0;">Vocabulary</h4>
+    <ol class="rc-ladder" style="margin:6px 0 4px;padding-left:20px;">${R.stages.map(st=>`<li style="margin-bottom:6px;"><strong>${e(st.name)}</strong><br><span class="faint">${st.pool.map(id=>e(lab(id))).join('  ·  ')}</span></li>`).join('')}</ol>
+    <h4 style="margin:10px 0 0;">Grammar</h4>
+    <ol class="rc-ladder" style="margin:6px 0 4px;padding-left:20px;">${R.gstages.map(st=>`<li style="margin-bottom:6px;"><strong>${e(st.name)}</strong><br><span class="faint">${st.pool.map(id=>e(lab(id))).join('  ·  ')}</span></li>`).join('')}</ol>
     <div class="rc-total"><label style="display:inline;font-weight:400;">exercises per concept <select id="recipeSteps" style="width:auto;display:inline-block;">${[2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n===R.n?' selected':''}>${n}${n===D.n?' (auto)':''}</option>`).join('')}</select></label> ·
       <label style="display:inline;font-weight:400;">concepts per session <input type="number" id="recipeBatch" min="2" max="15" value="${R.batch}" style="width:70px;display:inline-block;"></label></div>
     <div class="btn-row" style="margin-top:10px;"><button class="btn ghost" data-action="recipe-reset" ${changedAny?'':'disabled'}>${ic('reset')}Reset ${recipeLevel}</button><button class="btn ghost" data-action="recipe-reset-all">${ic('reset')}Reset all levels</button></div>`;
@@ -4686,15 +4765,13 @@ function progressBarHtml(st){
 function viewConceptCard(conceptId, opts){
   const st = ReviewSession.state;
   const c = Data.getConcept(conceptId);
-  const examples = (c.examples||[]).slice(0,2);
+  const examples = (c.examples||[]).slice(0,1);
   return `
   <div class="exercise-shell">
     ${progressBarHtml(st)}
     <div class="card">
       ${cxHeadHtml(c, opts.eyebrow)}
       ${examples.length ? cxExamplesHtml(c, examples, 'In context') : ''}
-
-      ${c.etymology ? `<h3 class="cx-sec">Where it comes from</h3><p class="muted">${Utils.escapeHtml(c.etymology)}</p>` : ''}
 
       ${aiExplainHtml(c, false)}
 
@@ -4746,6 +4823,14 @@ function viewExercise(){
     body = `<p class="prompt-text">${Dict.wordsHtml(ex.prompt, concept.language, concept.level)}</p>
       ${trHtml}${cueHtml}
       <textarea class="answer-box grow" id="answerInput" rows="2" placeholder="type the missing part${nWords>1 ? ' ('+nWords+' words)' : ''}" autocomplete="off" autocapitalize="off" spellcheck="false"${ro}>${Utils.escapeHtml(st.answered ? (st.lastInput||'') : (st.draft||''))}</textarea>`;
+  } else if(ex.type==='multi_gap'){
+    const vals = String(st.answered ? (st.lastInput||'') : (st.draft||'')).split(' | '), e = Utils.escapeHtml;
+    const cue = (ex.raw && ex.raw.hint) ? ex.raw.hint : (concept.meaning || '');
+    const trHtml = (ex.raw && ex.raw.translation && lv.showSentenceTr) ? `<p class="faint" style="font-style:italic;margin:-8px 0 12px;">${e(ex.raw.translation)}</p>` : '';
+    body = `<p class="instr">Fill every gap.</p>
+      <p class="prompt-text mg-line">${ex.parts.map((t,i)=>e(t) + (i<ex.parts.length-1 ? `<input type="text" class="mg-input" data-i="${i}" size="${Math.max(4, String((ex.raw.blanks||[])[i]||'').length+1)}" value="${e(vals[i]||'')}" aria-label="Gap ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false"${st.answered?' readonly':''}>` : '')).join('')}</p>
+      ${trHtml}${cue ? `<p class="faint" style="margin:-8px 0 12px;">${ic('bulb')}${e(cue)}</p>` : ''}
+      <input type="hidden" id="answerInput" value="${e(vals.join(' | '))}">`;
   } else if(ex.type==='meaning_choice' || ex.type==='expression_choice'){
     body = `${ex.lead ? `<p class="instr">${Utils.escapeHtml(ex.lead)}</p>` : ''}<p class="prompt-text">${ex.promptNative ? Utils.escapeHtml(ex.prompt) : Dict.wordsHtml(ex.prompt, concept.language, concept.level)}</p>
       ${optionListHtml(ex, st, concept)}`;
@@ -4841,7 +4926,7 @@ function viewExercise(){
 /* Once an exercise is answered (never before: it would give the answer away) the full sentence is shown with tappable words. */
 function lookupLineHtml(ex, c){
   let t = '';
-  if((ex.type==='fill_blank' || ex.type==='word_order' || ex.type==='multiple_choice' || ex.type==='translate' || ex.type==='audio_choice') && ex.raw && ex.raw.text) t = ex.raw.text;
+  if((ex.type==='fill_blank' || ex.type==='multi_gap' || ex.type==='word_order' || ex.type==='multiple_choice' || ex.type==='translate' || ex.type==='audio_choice') && ex.raw && ex.raw.text) t = ex.raw.text;
   else if(ex.type==='audio_choice') t = c.expression;
   else if(ex.type==='meaning_choice' || ex.type==='expression_choice') t = c.meaning;
   else if(ex.type==='production' || ex.type==='speak') t = ex.reference;
@@ -5004,7 +5089,7 @@ function matchHtml(ex, st){
     const p = ex.pairs[i], txt = side==='L' ? p.left : p.right, audio = side==='L' ? p.leftAudio : p.rightAudio;
     const done = st.answered || m.done.includes(i);
     const pos = (side==='L' ? m.left : m.right).indexOf(i);
-    return `<button type="button" class="mt-item${done?' done':''}" data-side="${side}" data-i="${i}"${done?' disabled':''}>${audio ? `${ic('volume')}Recording ${pos+1}` : `<span class="opt-key">${pos+1}</span>${e(txt)}`}</button>`;
+    return `<button type="button" class="mt-item${done?' done':''}" data-side="${side}" data-i="${i}"${done?' disabled':''}>${audio ? `${ic('volume')}<span class="opt-key">${pos+1}</span>` : `<span class="opt-key">${pos+1}</span>${e(txt)}`}</button>`;
   };
   const rows = st.answered
     ? `<div class="match-sum">${ex.pairs.map(p=>`<div class="cmp"><span>${p.leftAudio ? `<button class="speak-btn" style="margin:0 6px 0 0;width:28px;height:28px;font-size:.75rem;" data-action="speak" data-text="${e(p.left)}" data-lang="${lang}">${ic('volume')}</button>` : ''}${e(p.left)}</span><span>↔</span><span>${p.rightAudio ? `<button class="speak-btn" style="margin:0;width:28px;height:28px;font-size:.75rem;" data-action="speak" data-text="${e(p.left)}" data-lang="${lang}">${ic('volume')}</button>` : e(p.right)}</span></div>`).join('')}</div>`
@@ -5024,7 +5109,7 @@ function renderFeedback(st, ex){
     return `<div class="feedback-banner ok">${st.acceptedNote ? ic('check')+'Added as a valid answer. It counts as correct, now and from here on.' : ic('check')+'Correct!'}</div>
       <div class="btn-row"><button class="btn" id="continueBtn">Continue →</button></div>`;
   }
-  const typed = ['fill_blank','dictation','error_correction','word_order','translate','word_write'].includes(ex.type);
+  const typed = ['fill_blank','multi_gap','dictation','error_correction','word_order','translate','word_write'].includes(ex.type);
   const user = String(st.lastInput==null ? '' : st.lastInput), correct = ex.answers[0];
   let uHtml = user.trim() ? Utils.escapeHtml(user) : '<em>(nothing)</em>', cHtml = Utils.escapeHtml(correct);
   if(typed && user.trim()){ const d = diffHtml(user, correct); uHtml = d.user; cHtml = d.correct; }
@@ -5148,6 +5233,7 @@ function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout
 function wireSettings(){
   DriveSync.init();
   const s = Data.settings();
+  const sp = document.getElementById('setSpeak'); if(sp){ sp.value = Recipes.speakMode(); sp.addEventListener('change', ()=>{ s.speak = sp.value; Data.saveSettings(); }); }
   const th = document.getElementById('setTheme'); if(th) th.addEventListener('change', ()=>{ try{ if(th.value==='system') localStorage.removeItem('lf-theme'); else localStorage.setItem('lf-theme', th.value); }catch(e){} if(th.value==='system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th.value); });
   const rb = document.getElementById('setRuby'); if(rb) rb.addEventListener('change', ()=>{ s.ruby = rb.checked; Data.saveSettings(); });
   const au = document.getElementById('setAuto'); if(au) au.addEventListener('change', ()=>{ s.autoAudio = au.checked; Data.saveSettings(); });
@@ -5231,9 +5317,9 @@ function wireMatch(ex, st){
     document.querySelectorAll(`.mt-item[data-side="${side}"]`).forEach(b=>b.classList.remove('sel'));
     q(side,i).classList.add('sel');
     const p = ex.pairs[i];
-    if(side==='R' && ex.pairs[i].rightAudio) TTS.speak(ex.pairs[i].left, {lang:p.lang});
-    if(side==='L' && ex.pairs[i].leftAudio) TTS.speak(ex.pairs[i].left, {lang:p.lang});
-    else if(side===p.tgt) Auto.say(p.expr, p.lang);                 // the written word in the language you learn
+    const isAudio = side==='L' ? p.leftAudio : p.rightAudio;
+    if(isAudio) TTS.speak(p.left, {lang:p.lang});                   // the audio card plays itself
+    else if(side===p.tgt && !p.leftAudio && !p.rightAudio) Auto.say(p.expr, p.lang);   // written word in the language you learn (not when the pair already has audio, or it would play twice)
     if(m.selL==null || m.selR==null) return;
     const a = m.selL, b = m.selR; m.selL = m.selR = null;
     if(a===b){
@@ -5542,6 +5628,16 @@ function wireExercise(){
       if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); Dict.lookup(dictSearch.value, ex.concept.language, ex.concept.level, dictSearch); }
     });
     if(st.focusSearch){ st.focusSearch = false; dictSearch.focus(); }
+  }
+  const gaps = Array.from(document.querySelectorAll('.mg-input'));
+  if(gaps.length){
+    const hid = document.getElementById('answerInput');
+    const sync = ()=>{ if(hid) hid.value = gaps.map(g=>g.value.trim()).join(' | '); if(!st.answered) st.draft = hid ? hid.value : ''; };
+    gaps.forEach((g,i)=>{
+      g.addEventListener('input', sync);
+      g.addEventListener('keydown', ev=>{ if(ev.key==='Enter' && i<gaps.length-1){ ev.preventDefault(); ev.stopPropagation(); gaps[i+1].focus(); } });
+    });
+    if(!st.answered && !st.dictMode) (gaps.find(g=>!g.value) || gaps[0]).focus();
   }
   const inp = document.getElementById('answerInput');
   if(inp && inp.classList.contains('grow')){ autoGrow(inp); inp.addEventListener('input', ()=>autoGrow(inp)); window.addEventListener('resize', ()=>autoGrow(inp), { once:true }); }

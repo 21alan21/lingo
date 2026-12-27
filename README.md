@@ -83,35 +83,48 @@ La dificultad la fija la escalera del nivel de la lección (qué peldaños usa) 
 
 ### La escalera: qué ejercicios lleva una sesión
 
-Todos los conceptos suben **la misma escalera de 8 peldaños**, de reconocer a producir. Cada peldaño tiene **dos ejercicios** que entrenan lo mismo y el concepto recibe uno (se alternan entre conceptos); un peldaño que aparece dos veces da al concepto los dos:
+**Cada nivel tiene su propia escalera**, una para vocabulario y otra para gramática, de lo más fácil (reconocer) a lo más difícil (producir). Cada peldaño es un **grupo de ejercicios** que entrenan lo mismo; el concepto recibe uno de ellos y los grupos se reparten (rotan) entre conceptos. Si a un concepto le falta un dato para un ejercicio usa otro del grupo; si ninguno se puede, se salta el peldaño (siempre recibe al menos 2 ejercicios). Los ejercicios de habla (leer en voz alta) se añaden al final, ver «Leer en voz alta».
 
-| Peldaño | Ejercicios |
+**Vocabulario**
+
+| Nivel | Peldaños (ejercicios por concepto) |
 |---|---|
-| 1. Reconocer la palabra | «house» → opciones en tu idioma · «casa» → opciones en inglés (a, b, c, d) |
-| 2. Oírla | audio → opciones en tu idioma · audio → opciones en inglés |
-| 3. Unir | unir pares · unir palabras con audio |
-| 4. En contexto | hueco con opciones · elegir la frase correcta |
-| 5. Definiciones | definición en inglés → opciones en tu idioma · definición → opciones en inglés |
-| 6. Construir | ordenar la frase · escribir lo que oyes |
-| 7. Escribir | traducción → escribir la palabra · hueco escrito |
-| 8. Producir | escribir una oración · responder una pregunta |
+| A1 (6) | Reconocer la palabra · Reconocerla al revés · Oírla · Unir · En contexto · Escribirla |
+| A2 (6) | Reconocer la palabra · Oírla · Unir (con definiciones) · En contexto · Escribirla · Producir |
+| B1 (6) | Oírla · En contexto · Definiciones · Construir · Escribirla · Producir |
+| B2 (5) | En contexto · Definiciones · Construir · Escribirla · Producir |
+| C1 (4) | Definiciones · Construir · Escribirla · Producir |
+| C2 (4) | Construir · Escribirla · Producir · Producir otra vez |
 
-El **nivel** decide qué peldaños usa y cuántos conceptos lleva la sesión. Los niveles bajos empiezan con las dos opciones múltiples básicas y reciben más ejercicios sobre menos conceptos; nada a nivel de frase (ordenar) hasta B1:
+**Gramática**
 
-| Nivel | Peldaños (repetido = ambos ejercicios) | Ejercicios por concepto | Conceptos por sesión |
-|---|---|---|---|
-| A1 | 1·1·2·3·4·7·7 | 7 | 4 |
-| A2 | 1·2·3·4·5·7·8 | 7 | 5 |
-| B1 | 2·4·5·6·7·7·8 | 7 | 5 |
-| B2 | 4·5·6·7·8·8 | 6 | 5 |
-| C1 | 5·6·7·8·8 | 5 | 4 |
-| C2 | 6·7·8·8 | 4 | 4 |
+| Nivel | Peldaños (ejercicios por concepto) |
+|---|---|
+| A1 (4) | Reconocer la forma · Construir la frase · Completar el hueco · Frase propia |
+| A2 (5) | Reconocer la forma · Construir la frase · Completar el hueco · Corregir el error · Frase propia |
+| B1 (5) | Reconocer la forma · Construir la frase · Completar el hueco · Corregir el error · Producir |
+| B2 (5) | Construir la frase · Completar el hueco · Corregir el error · Producir con indicación · Frase propia |
+| C1 y C2 (4) | Completar el hueco · Corregir el error · Producir con indicación · Frase propia |
 
-Si a un concepto le falta un dato para un ejercicio, usa el otro del peldaño; si ninguno se puede, se salta (siempre recibe al menos 2 ejercicios).
+Qué ejercicios hay en cada peldaño:
 
-**Gramática** (`grammar_pattern`) tiene su propia escalera: reconocer la forma (frase correcta / unir si es un elemento simple) → corregir el error → producir con una indicación (reescribir o responder) → frase propia. Usa 3 peldaños según el nivel.
+| Peldaño | Ejercicios del grupo |
+|---|---|
+| Reconocer la palabra | palabra → opciones en tu idioma · palabra en tu idioma → opciones en el idioma que aprendes (a, b, c, d). «Al revés» es el mismo grupo en otro orden: con los dos peldaños el concepto recibe las dos direcciones |
+| Oírla | audio → significado · audio → palabra · palabra → elegir la grabación correcta (se ve el ícono de bocina y el número) |
+| Unir | pares · palabra con audio · palabra ↔ significado en las dos direcciones · (A2) palabra ↔ definición |
+| En contexto | hueco con opciones · frase correcta · hueco con audio |
+| Definiciones | definición en tu idioma / en el idioma que aprendes → palabra · unir con la definición |
+| Construir | ordenar la frase · ordenar por audio · dictado de palabra · dictado de frase |
+| Escribirla | traducción → palabra · hueco escrito · definición → palabra · traducir la frase · varios huecos · corregir el error |
+| Producir | frase propia · responder una pregunta · reescribir |
+| Gramática: Reconocer la forma | frase correcta · opción del hueco · hueco con audio |
+| Gramática: Construir la frase | ordenar · ordenar por audio |
+| Gramática: Completar el hueco | hueco escrito · traducir · varios huecos · dictado de frase (el hueco y los varios huecos solo si algún ejemplo trae `blank`/`blanks`; si no, entra otro del grupo, normalmente traducir) |
+| Gramática: Corregir el error | corregir la frase (necesita `commonMistakes`) |
+| Gramática: Producir | reescribir · responder · frase propia |
 
-**Se controla en Settings → Lesson ladder**: una pestaña por nivel que muestra sus peldaños, «exercises per concept» (de 2 a 8; si es menos se omiten peldaños de en medio, si es más se añaden) y «concepts per session». Se guarda en el navegador (`meta.recipes`) y viaja en el backup. Los ajustes antiguos por tipo de ejercicio ya no se usan.
+**Se controla en Settings → Lesson ladder**: una pestaña por nivel que muestra sus dos escaleras (vocabulario y gramática), «exercises per concept» (de 2 a 8, vale para vocabulario **y** gramática: si es menos se omiten peldaños de en medio y se conservan el primero y el último; si es más se añaden peldaños de la lista completa; la gramática nunca repite un peldaño, así que tiene como máximo 6) y «concepts per session». Un botón restablece cada nivel o todos.
 
 **Repasos:** solo ejercicios **activos** (escribir o producir, nunca opción múltiple ni unir). El peldaño depende del intervalo del concepto y entre los dos ejercicios del peldaño se alterna según las veces que lo has repasado.
 
@@ -122,6 +135,7 @@ Orden dentro de la sesión: se hace primero el peldaño más bajo pendiente entr
 - **Opción múltiple (los 11)**: palabra nativa → opciones en inglés · palabra en inglés → opciones nativas · definición nativa → palabra en inglés · definición en inglés → opciones nativas · definición en inglés → palabra en inglés · elegir la oración correcta · completar el hueco con opciones · audio de la palabra → opciones en inglés · audio de la palabra → opciones nativas · palabra → elegir el audio correcto · hueco → elegir el audio correcto (cada opción es un botón 🔊: tocarlo reproduce la grabación y la **selecciona**; la respuesta solo se da al pulsar **Check** o Enter, así puedes volver a escuchar y cambiar de opción).
 - **Ordenar**: frase nativa → ordenar las palabras en inglés · audio → ordenar las palabras.
 - **Escritura guiada**: frase nativa → escribirla en inglés · dictado de frase · completar el hueco escribiendo · corregir el error.
+- **Varios huecos**: una frase con 2 a 4 huecos (cajas en línea) que se escriben a la vez; hay que acertar todos. Usa el campo `blanks` del ejemplo (ver «Campos de cada concepto»); Enter pasa al siguiente hueco.
 - **Escritura libre**: escribe una oración con la expresión (opcionalmente revisada por la IA).
 - **Unir pares (5 variantes)**: palabra ↔ significado en tu idioma (ambos sentidos) · palabra ↔ audio · palabra ↔ definición en inglés. Toca uno a la izquierda y su pareja a la derecha (las filas de ambas columnas quedan alineadas; en «palabra ↔ audio» los audios van a la **izquierda**); cuenta como UN ejercicio (4 pares). Las parejas salen de palabras que **ya has visto**, primero las de la misma lección y luego las de otras; solo si no hay suficientes vistas se cambia por otro ejercicio. Se considera acertado con a lo más 1 error. Necesita al menos 2 conceptos más del mismo idioma; si no, se cambia por ordenar frases.
 - **Escribir la palabra (3 variantes)**: desde la traducción · desde el audio · desde la definición en inglés (la palabra se tapa dentro de la definición). Solo para expresiones cortas y sin fórmulas ni paréntesis.
@@ -243,6 +257,7 @@ Un archivo `.json` con una lección y sus conceptos. Se importa desde el final d
   | `answers` | sí | Array con las respuestas válidas para el hueco. |
   | `hint` | no | Pista breve que se ve bajo el hueco en completar y en opción múltiple, por ejemplo "result in the past". Sirve para evitar respuestas ambiguas, sobre todo en gramática. No debe contener la respuesta. |
   | `translation` | no | Traducción de **esa** frase. Se muestra bajo cada ejemplo en la tarjeta y en el detalle, y en "ordenar palabras" como pista (si falta, se usa la `translation` del concepto, que en gramática suele ser una fórmula y no una frase). |
+  | `blanks` | no | Para estructuras de varias partes ("If I **were** rich, I **would** travel"): lista, en orden, de 2 a 4 fragmentos de `text`; el primero es `blank`. Activa el ejercicio **Fill several gaps**: varios huecos en la misma frase, todos deben estar bien. En el editor, campo «More gaps». |
   | `distractors` | no | Opciones incorrectas plausibles para la opción múltiple de esa frase (ver abajo). |
 
   **Recomendado: 4 o más ejemplos por concepto.** Las frases se reparten sin repetirse dentro de una sesión mientras haya ejemplos sin usar; con menos de 3 se repetirán, y la importación te avisa.
@@ -265,7 +280,7 @@ La importación se rechaza, con un mensaje por problema, si falta `formatVersion
 
 Todo bajo demanda: nada se llama solo, ni al importar ni al abrir un ejercicio; cada llamada es un clic tuyo. Se configura en **Settings → AI (Gemini)**: API key, idioma de la explicación y modelo (por defecto el alias `gemini-flash-latest`, que no se retira con cada versión; puedes escribir cualquier otro id). Opcionalmente, en **Model per task** puedes elegir otro modelo para cada tipo de tarea: *escribir lecciones y explicaciones* (p. ej. Pro), *revisiones rápidas* (frase, «por qué», diccionario; p. ej. Flash-Lite) y *escuchar tu voz*. Un campo vacío usa el modelo general; si el modelo de una tarea deja de existir, la app lo vacía y usa el general. El botón **Detect models** consulta a la API qué modelos puede usar tu key; si el modelo guardado deja de existir, la app lo detecta y cambia sola a uno disponible.
 
-- **Explicación de un concepto**: botón **✨ Explicar con IA** en el detalle del concepto y en las tarjetas de presentación y repaso. Genera uso, registro, gramática, errores típicos y contraste con tu idioma. Se guarda en `concept.explanation`.
+- **Explicación de un concepto**: botón **✨ Explicar con IA** en el detalle del concepto y en las tarjetas de presentación y repaso. Genera la idea clave de uso, el registro (solo si no es neutral), la región (solo si es exclusiva de una zona), la etimología y hasta 2 errores típicos (estos dos últimos detrás de «Ver más»). Se guarda en `concept.explanation`.
 - **Explicación de una lección**: botón **✨ Generar explicación con IA** en el detalle de la lección. Se guarda en `lesson.explanation` (el resumen corto `description` no se toca). Si la explicación venía de un archivo importado, pide confirmación antes de reemplazarla.
   - Si el tema de los objetivos es gramatical, la IA debe *enseñarlo*, no resumirlo: qué es, cómo se forma (con fórmulas y ejemplos), cuándo se usa y con qué se confunde, comparación con tu idioma y errores típicos. Son 200-350 palabras en secciones.
   - Si el resultado es demasiado corto o sin secciones, la app lo rechaza y vuelve a pedirlo una vez, indicando el motivo. Si sigue siendo superficial, muestra un error en lugar de guardarlo.
@@ -284,7 +299,7 @@ Todo bajo demanda: nada se llama solo, ni al importar ni al abrir un ejercicio; 
 La petición sale directamente del navegador hacia la API de Gemini, y Settings muestra un contador de llamadas y tokens usados.
 
 ### Leer en voz alta
-Ejercicio de práctica disponible solo en la **práctica libre** (familia Speaking); no forma parte de la escalera de las lecciones. Necesita micrófono y tu API key.
+Ejercicio de habla (familia Speaking). Sale **al final de los ejercicios de un concepto**, en lecciones y en práctica libre, solo si hay micrófono y API key. En **Settings → Speaking exercises** eliges *Off*, *Some* (1 de cada 3 conceptos, por defecto) o *All*; con *Off* no sale en ningún lado. Necesita micrófono y tu API key.
 1. Ves una frase de ejemplo; puedes escucharla, grabarte (hasta 15 s) y pulsar **Check my reading**.
 2. El audio se envía a Gemini (modelo de la tarea «escuchar tu voz») **sin la frase objetivo**, para que transcriba lo que dijiste y no lo que esperaba oír. Devuelve solo la transcripción literal (se muestra como «Transcript (model)»). No se comenta nada sobre pausas, vacilaciones ni ritmo: quien aprende un idioma las tiene y no cuentan.
 3. La comparación con la frase la hace la app (se da por buena si coincide al menos el 80 %, lo importante es que se te entienda): marca las palabras que no coinciden (caracteres, en japonés/chino) y muestra «X de N».
@@ -415,7 +430,7 @@ En «traducción → escribe la palabra», si una respuesta distinta es válida 
 ## Gramática (`grammar_pattern`)
 Los conceptos de tipo `grammar_pattern` no se trabajan como el vocabulario. No hay que marcar nada: la app mira qué campos tiene el concepto.
 - **Ejercicios que reciben:** elegir la frase correcta y corregir el error (necesitan `commonMistakes`), decirlo de otra forma con el patrón (`rewrites`: la `original` debe ser una oración correcta sin el patrón, nunca un error; si coincide con un error de `commonMistakes` se ignora), responder usando el patrón (`questions`) y escribir una frase propia (siempre posible). Unir pares solo si el concepto es un elemento simple (hasta 3 palabras, sin fórmulas con `+`), como un pronombre, y tiene `translation`. No reciben definiciones, dictado de la palabra, huecos del propio patrón ni unir definiciones.
-- **Cantidad:** de 2 a 3 ejercicios por sesión (no tantos como una palabra), del más fácil al más difícil. En repasos sube con el intervalo: elegir la correcta → corregir → reescribir/responder → frase propia. Las respuestas y reescrituras se evalúan exigiendo usar el patrón.
+- **Cantidad:** de 4 a 5 ejercicios por concepto según el nivel (la escalera de gramática de arriba), del más fácil al más difícil; sube o baja con «exercises per concept». En repasos sube con el intervalo: completar el hueco o corregir → traducir → reescribir/responder → frase propia. Corregir el error nunca es el primer ejercicio.
 - **Lecciones con gramática:** son las que contienen algún `grammar_pattern`; no hay campo ni casilla. Al crear una lección con IA, el tema decide: si trata de gramática, la IA incluye 1–3 patrones al principio y los ejemplos de todos los demás conceptos tienen que usar esos patrones (en algunos, el hueco es la parte gramatical). Si el tema es solo vocabulario, no incluye gramática. Un patrón generado debe traer al menos un error común y una pregunta o reescritura; si no, se reintenta.
 - **Campos en el JSON.** Un `grammar_pattern` usa una forma reducida; todo lo demás sobra:
 ```json
