@@ -124,6 +124,8 @@ Qué ejercicios hay en cada peldaño:
 | Gramática: Corregir el error | corregir la frase (necesita `commonMistakes`) |
 | Gramática: Producir | reescribir · responder · frase propia |
 
+Un ejercicio de unir revisa 4 o más conceptos a la vez, así que **una lección tiene como máximo uno por cada 4 conceptos** (mínimo 1), repartidos a lo largo de la lección. En los demás conceptos, ese peldaño se cambia por un ejercicio de un solo concepto (opción múltiple de palabra o significado, audio, definición, hueco…).
+
 **Se controla en Settings → Lesson ladder**: una pestaña por nivel que muestra sus dos escaleras (vocabulario y gramática), «exercises per concept» (de 2 a 8, vale para vocabulario **y** gramática: si es menos se omiten peldaños de en medio y se conservan el primero y el último; si es más se añaden peldaños de la lista completa; la gramática nunca repite un peldaño, así que tiene como máximo 6) y «concepts per session». Un botón restablece cada nivel o todos.
 
 **Repasos:** solo ejercicios **activos** (escribir o producir, nunca opción múltiple ni unir). El peldaño depende del intervalo del concepto y entre los dos ejercicios del peldaño se alterna según las veces que lo has repasado.
@@ -299,11 +301,13 @@ Todo bajo demanda: nada se llama solo, ni al importar ni al abrir un ejercicio; 
 La petición sale directamente del navegador hacia la API de Gemini, y Settings muestra un contador de llamadas y tokens usados.
 
 ### Leer en voz alta
-Ejercicio de habla (familia Speaking). Sale **al final de los ejercicios de un concepto**, en lecciones y en práctica libre, solo si hay micrófono y API key. En **Settings → Speaking exercises** eliges *Off*, *Some* (1 de cada 3 conceptos, por defecto) o *All*; con *Off* no sale en ningún lado. Necesita micrófono y tu API key.
+Ejercicio de habla (familia Speaking). Necesita micrófono y tu API key, y lo controlas en **Settings → Speaking exercises**: *Off*, *Some* (por defecto) o *All*; con *Off* no sale en ningún lado.
+- **En lecciones y práctica libre** sale al final de los ejercicios de un concepto (1 de cada 3 conceptos con *Some*) y **no se califica**, como el resto de la primera pasada.
+- **En repasos** (casilla «Also in reviews», activada por defecto) sale en 1 de cada 3 repasos de un concepto con *Some*, en todos con *All*. **Si lo lees bien (80 % o más), cuenta como repaso correcto.** Si no, **nunca cuenta como error**: ves la transcripción, las palabras que no coincidieron y un consejo, puedes **intentarlo otra vez** las veces que quieras, y si prefieres puedes pasar a un ejercicio escrito del mismo concepto, que sí se califica.
 1. Ves una frase de ejemplo; puedes escucharla, grabarte (hasta 15 s) y pulsar **Check my reading**.
 2. El audio se envía a Gemini (modelo de la tarea «escuchar tu voz») **sin la frase objetivo**, para que transcriba lo que dijiste y no lo que esperaba oír. Devuelve solo la transcripción literal (se muestra como «Transcript (model)»). No se comenta nada sobre pausas, vacilaciones ni ritmo: quien aprende un idioma las tiene y no cuentan.
 3. La comparación con la frase la hace la app (se da por buena si coincide al menos el 80 %, lo importante es que se te entienda): marca las palabras que no coinciden (caracteres, en japonés/chino) y muestra «X de N».
-Límites a tener en cuenta: es una guía, no una nota. Detecta palabras omitidas o cambiadas, no evalúa fonemas ni acento, y la transcripción puede equivocarse. **No cambia el calendario de repaso ni registra errores**, y nunca es el único ejercicio de un concepto. El audio viaja a Google; según sus términos, el nivel gratuito de la API puede usar los datos para mejorar sus productos. La grabación solo vive en memoria. En Safari (iPhone) la grabación se convierte a WAV en el navegador antes de enviarla; ese camino no se ha probado en un dispositivo real.
+Límites a tener en cuenta: es una guía, no una nota. Detecta palabras omitidas o cambiadas, no evalúa fonemas ni acento, y la transcripción puede equivocarse. **En lecciones no cambia el calendario ni registra errores; en repasos solo suma cuando lo lees bien y nunca resta**, y nunca es el único ejercicio de un concepto. El audio viaja a Google; según sus términos, el nivel gratuito de la API puede usar los datos para mejorar sus productos. La grabación solo vive en memoria. En Safari (iPhone) la grabación se convierte a WAV en el navegador antes de enviarla; ese camino no se ha probado en un dispositivo real.
 
 ## Crear contenido con IA
 
@@ -391,6 +395,9 @@ Borrar un curso no borra sus módulos ni lecciones, solo los deja sin agrupar. L
 ### Modo oscuro
 
 En **Settings → Appearance** eliges *Same as device* (sigue el modo del sistema), *Light* o *Dark*. La elección se guarda solo en ese dispositivo (localStorage, clave `lf-theme`), no se sincroniza con Drive. Los colores son variables CSS (`--paper`, `--ink`, `--surface`…) redefinidas para el tema oscuro en `index.html`.
+
+### Idioma de la interfaz
+En **Settings → Appearance → Interface language** eliges **English** o **Español**. Por defecto sigue el idioma del dispositivo y se guarda solo en ese dispositivo. Cambia los menús, botones, avisos y mensajes de la app; **no traduce tu contenido** (lecciones, conceptos, ejercicios, explicaciones generadas por la IA) y los textos técnicos poco frecuentes (errores de sincronización o de validación de archivos) pueden seguir en su idioma original. Los textos están en un diccionario `I18N_PAIRS` al inicio del script; para traducir algo que falte, se añade ahí una pareja `["inglés", "español"]` (`{}` equivale a cualquier texto y `{n}` a un número).
 
 ### Cuadro de escritura único y explicaciones en bloque
 
