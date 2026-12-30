@@ -124,7 +124,7 @@ Qué ejercicios hay en cada peldaño:
 | Gramática: Corregir el error | corregir la frase (necesita `commonMistakes`) |
 | Gramática: Producir | reescribir · responder · frase propia |
 
-Un ejercicio de unir revisa 4 o más conceptos a la vez, así que **una lección tiene como máximo uno por cada 4 conceptos** (mínimo 1), repartidos a lo largo de la lección. En los demás conceptos, ese peldaño se cambia por un ejercicio de un solo concepto (opción múltiple de palabra o significado, audio, definición, hueco…).
+Los ejercicios de unir ya no pertenecen a un concepto: son **de la lección entera**. Hay uno por cada 3 conceptos de la lección, redondeando hacia arriba (mínimo 1; si aún no tienes lecciones anteriores con qué mezclar, uno por cada 6), repartidos hasta el final de la sesión, y cada uno junta hasta 6 conceptos: unos 3 de la lección (distintos en cada ejercicio, así ninguno se queda fuera) y 3 de lecciones anteriores que ya viste (solo si faltan se usan conceptos aún no vistos). Se tolera 2 errores, no cuenta para el calendario de repaso y no se repite si fallas. **Las lecciones de gramática** (la mitad o más de sus conceptos son patrones gramaticales) no los llevan, y los patrones gramaticales nunca se usan como pareja. En el resto de los peldaños de cada concepto no hay ejercicios de unir.
 
 **Se controla en Settings → Lesson ladder**: una pestaña por nivel que muestra sus dos escaleras (vocabulario y gramática), «exercises per concept» (de 2 a 8, vale para vocabulario **y** gramática: si es menos se omiten peldaños de en medio y se conservan el primero y el último; si es más se añaden peldaños de la lista completa; la gramática nunca repite un peldaño, así que tiene como máximo 6) y «concepts per session». Un botón restablece cada nivel o todos.
 
@@ -313,7 +313,8 @@ Límites a tener en cuenta: es una guía, no una nota. Detecta palabras omitidas
 
 Ambas funciones usan tu API key de Gemini, hacen **una llamada por clic** y no guardan nada hasta que tú confirmas.
 
-- **✨ Create lesson with AI** (al final de Home): escribes un tema (p. ej. "frases para una entrevista de trabajo"), eliges idioma, nivel (A2–C2) y número de conceptos (5–8). Gemini genera una lección completa (objetivos, conceptos, 4 ejemplos con distractores, errores comunes). Ves una vista previa y eliges *Add lesson*, *Regenerate* o *Edit topic*. Se evitan conceptos que ya tienes y se descartan los incompletos o con huecos que no aparecen en la frase; si la primera respuesta no sirve, hay un reintento automático con el motivo. La explicación larga de la lección se genera después con el botón ✨ de siempre.
+- **＋ New lesson** (Home): te deja elegir entre *With AI* y *Manual*. *Manual* pide título, nivel, idioma y descripción, crea la lección vacía y te lleva a su página, donde añades conceptos con ⋯ → *Add a concept*.
+- **✨ Con IA** (opción de New lesson): escribes un tema (p. ej. "frases para una entrevista de trabajo"), eliges idioma, nivel (A2–C2) y número de conceptos (5–8). Gemini genera una lección completa (objetivos, conceptos, 4 ejemplos con distractores, errores comunes). Ves una vista previa y eliges *Add lesson*, *Regenerate* o *Edit topic*. Se evitan conceptos que ya tienes y se descartan los incompletos o con huecos que no aparecen en la frase; si la primera respuesta no sirve, hay un reintento automático con el motivo. La explicación larga de la lección se genera después con el botón ✨ de siempre.
 - **✨ From a sentence** (cabecera de Library): pegas una frase o texto que viste o escuchaste; Gemini propone hasta 5 expresiones que valga la pena aprender (la primera frase de ejemplo es la tuya). Marcas cuáles guardar y van a **My Concepts** con la etiqueta `captured`. Las que ya tienes aparecen deshabilitadas.
 - Lo que escribes se manda entre `<<< >>>` como datos, nunca como instrucciones.
 
@@ -395,6 +396,12 @@ Borrar un curso no borra sus módulos ni lecciones, solo los deja sin agrupar. L
 ### Modo oscuro
 
 En **Settings → Appearance** eliges *Same as device* (sigue el modo del sistema), *Light* o *Dark*. La elección se guarda solo en ese dispositivo (localStorage, clave `lf-theme`), no se sincroniza con Drive. Los colores son variables CSS (`--paper`, `--ink`, `--surface`…) redefinidas para el tema oscuro en `index.html`.
+
+### Límites de repaso
+En Settings → *Reviews* eliges cuántos conceptos entran en cada tanda de repaso (por defecto 20) y el máximo diario (por defecto 60). El contador cuenta los conceptos vencidos que terminas de repasar en el día. Al llegar al máximo, Home lo dice y el botón pasa a *Review more*, que sigue repasando sin el tope diario (siempre por tandas).
+
+### Objetivo en el blueprint del curso
+Cada lección del blueprint puede llevar `"objective"` (una frase en tu idioma). Se guarda como el objetivo de la lección, se le pasa a la IA al escribir los conceptos y es lo que usa la explicación de la lección. Las lecciones ya generadas no cambian: edita su objetivo desde ⋯ → *Edit lesson* o bórralas y regenéralas.
 
 ### Idioma de la interfaz
 En **Settings → Appearance → Interface language** eliges **English** o **Español**. Por defecto sigue el idioma del dispositivo y se guarda solo en ese dispositivo. Cambia los menús, botones, avisos y mensajes de la app; **no traduce tu contenido** (lecciones, conceptos, ejercicios, explicaciones generadas por la IA) y los textos técnicos poco frecuentes (errores de sincronización o de validación de archivos) pueden seguir en su idioma original. Los textos están en un diccionario `I18N_PAIRS` al inicio del script; para traducir algo que falte, se añade ahí una pareja `["inglés", "español"]` (`{}` equivale a cualquier texto y `{n}` a un número).
