@@ -400,6 +400,9 @@ En **Settings → Appearance** eliges *Same as device* (sigue el modo del sistem
 ### Límites de repaso
 En Settings → *Reviews* eliges cuántos conceptos entran en cada tanda de repaso (por defecto 20) y el máximo diario (por defecto 60). El contador cuenta los conceptos vencidos que terminas de repasar en el día. Al llegar al máximo, Home lo dice y el botón pasa a *Review more*, que sigue repasando sin el tope diario (siempre por tandas).
 
+### Cursos avanzados: vocabulario libre
+Con `"freeVocabulary": true` en el blueprint, la IA ya no limita los ejemplos al vocabulario de lecciones anteriores: los escribe en inglés natural y más largo, y reutiliza las estructuras ya enseñadas. Úsalo en cursos B2 o superiores; en los de nivel básico déjalo apagado.
+
 ### Objetivo en el blueprint del curso
 Cada lección del blueprint puede llevar `"objective"` (una frase en tu idioma). Se guarda como el objetivo de la lección, se le pasa a la IA al escribir los conceptos y es lo que usa la explicación de la lección. Las lecciones ya generadas no cambian: edita su objetivo desde ⋯ → *Edit lesson* o bórralas y regenéralas.
 

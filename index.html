@@ -2362,8 +2362,10 @@ Every other item uses this shape:
 ${CONCEPT_SHAPE(native, P.language)}
 
 PEDAGOGY, this matters most:
-- The learner is following the course in order. Example sentences, "meaning" and hints may use ONLY (a) the words of this lesson, (b) words from this list of earlier lessons: ${P.known.length ? P.known.join(', ') : '(none yet: use only the words of this lesson plus the most basic words)'}, and (c) the most basic function words (a, the, is, in, and, to) once the learner has met these structures.
-- Grammar: use ONLY the structures already taught: ${P.structures.length ? P.structures.join(' | ') : '(none)'}. If the lesson introduces a structure, build the examples of this lesson around it${P.grammar.length ? ' ('+P.grammar.join(' | ')+')' : ''}.
+${P.free ? `- The learner is already advanced (${P.level}), so do NOT simplify the language: example sentences, "meaning" and hints are written in natural, fluent ${languageLabel(P.language)}, with realistic topics, full sentences of 12 to 25 words and the vocabulary of an educated speaker. Explain each item with plain words, never with another unexplained rare one.
+- Make the course feel like one body of work, not separate checklists: where it fits naturally, let the examples of an item also use the other items of this lesson, and structures taught earlier (${P.structures.length ? P.structures.join(' | ') : 'none yet'}) so they come back in new contexts. Examples of a collocation, a preposition pattern or a phrasal verb must show the exact combination in use.
+- If the lesson introduces a structure${P.grammar.length ? ' ('+P.grammar.join(' | ')+')' : ''}, build the examples of that item around it.` : `- The learner is following the course in order. Example sentences, "meaning" and hints may use ONLY (a) the words of this lesson, (b) words from this list of earlier lessons: ${P.known.length ? P.known.join(', ') : '(none yet: use only the words of this lesson plus the most basic words)'}, and (c) the most basic function words (a, the, is, in, and, to) once the learner has met these structures.
+- Grammar: use ONLY the structures already taught: ${P.structures.length ? P.structures.join(' | ') : '(none)'}. If the lesson introduces a structure, build the examples of this lesson around it${P.grammar.length ? ' ('+P.grammar.join(' | ')+')' : ''}.`}
 - Every concept has exactly 4 examples in different, realistic situations; a word or expression is never explained with another new word.
 - "blank" MUST appear verbatim inside "text". A distractor must never also be correct.
 - Text values must never contain the double-quote character: write quoted speech and titles with single quotes ('like this'), and never put a line break inside a value.
@@ -2496,7 +2498,9 @@ const Course = (function(){
     });
     return errs.slice(0,5);
   }
-  function load(o){ const e = validate(o); if(e.length) return e; course = { name:String(o.name||'Course'), language:o.language, units:o.units.map(u=>({ id:u.id, title:u.title, level:u.level||'A1', focus:u.focus||'', lessons:u.lessons.map(l=>({ id:l.id, title:l.title, objective:typeof l.objective==='string' ? l.objective.trim() : '', grammar:(l.grammar||[]).map(String), concepts:l.concepts.map(c=>({ expression:String(c.expression), type:c.type||'vocabulary', sense:c.sense||'' })) })) })) }; Storage.set('course', course); return []; }
+  function load(o){ const e = validate(o); if(e.length) return e; course = { name:String(o.name||'Course'), language:o.language, freeVocabulary:o.freeVocabulary===true, units:o.units.map(u=>({ id:u.id, title:u.title, level:u.level||'A1', focus:u.focus||'', lessons:u.lessons.map(l=>({ id:l.id, title:l.title, objective:typeof l.objective==='string' ? l.objective.trim() : '', grammar:(l.grammar||[]).map(String), concepts:l.concepts.map(c=>({ expression:String(c.expression), type:c.type||'vocabulary', sense:c.sense||'' })) })) })) }; Storage.set('course', course); syncObjectives(); return []; }
+  // lessons already written get the blueprint's objective when they have none (an objective you edited yourself is never overwritten)
+  function syncObjectives(){ let n = 0; flat().forEach(x=>{ const les = Data.getLesson(lessonId(x.l)); if(les && x.l.objective && !(les.objectives||[]).some(o=>String(o).trim())){ les.objectives = [x.l.objective]; Data.upsertLesson(les); n++; } }); return n; }
   function clear(){ course = null; Storage.remove('course'); }
   const get = ()=>course;
   function flat(){ const out = []; if(course) course.units.forEach((u,ui)=>u.lessons.forEach((l,li)=>out.push({ u, l, ui, li }))); return out; }
@@ -2518,7 +2522,7 @@ const Course = (function(){
     const known = []; recent.forEach(x=>x.l.concepts.forEach(c=>known.push(c.expression.replace(/[…]|\.\.\./g,'').trim()))); 
     const structures = []; before.forEach(x=>x.l.grammar.forEach(g=>structures.push(g))); cur.l.grammar.forEach(g=>structures.push(g));
     return { lessonId:lessonId(l), unitId:u.id, unitTitle:u.title, focus:u.focus, title:l.title, level:u.level, language:course.language,
-      objective:l.objective||'', moduleName:moduleName(u), grammar:fill ? missingFor(l).grammar : l.grammar, items:(fill ? missingFor(l).items : l.concepts).map(c=>({ text:itemText(c), type:c.type, sense:c.sense })),
+      free:course.freeVocabulary===true, objective:l.objective||'', moduleName:moduleName(u), grammar:fill ? missingFor(l).grammar : l.grammar, items:(fill ? missingFor(l).items : l.concepts).map(c=>({ text:itemText(c), type:c.type, sense:c.sense })),
       known:Array.from(new Set(known)).slice(-260), structures:Array.from(new Set(structures)).slice(-40) };
   }
   function ordered(){ const f = flat(); Data.reorderCourse(course.language, course.units.map(moduleName), f.map(x=>lessonId(x.l))); Data.adoptModules(course.language, course.name, course.units.map(moduleName)); }
@@ -2556,7 +2560,7 @@ const Course = (function(){
       }
     } finally { run.on = false; run.current = null; if(onTick) onTick(); }
   }
-  return { get, load, clear, flat, counts, isDone, lessonId, missingFor, incomplete, runQueue, run, stop(){ run.stop = true; }, plan };
+  return { syncObjectives, get, load, clear, flat, counts, isDone, lessonId, missingFor, incomplete, runQueue, run, stop(){ run.stop = true; }, plan };
 })();
 
 /* =========================================================
@@ -3438,11 +3442,11 @@ const Exercise = {
         return base('match', { prompt:label, pairs, matchLabel:label, answers:pairs.map(x=>x.left+' = '+(x.leftAudio ? '🔊' : x.right)), support: (v==='match_target_def'||v==='match_word_audio') ? undefined : 'native' });
       }
       case 'word_native_target': return concept.translation ? base('word_write', { kind:'native', prompt:concept.translation, answers:[E].concat(Exercise.accepted(concept,'word_write')), raw:concept, support:'native' }) : null;
-      case 'dictation_word': return base('word_write', { kind:'audio', audioText:E, answers:[E] });
+      case 'dictation_word': return base('word_write', { kind:'audio', audioText:E, answers:[E].concat(Exercise.accepted(concept,'word_write')), raw:concept });
       case 'def_to_word': {
         if(!concept.meaning) return null;
         const re = new RegExp(E.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'ig');
-        return base('word_write', { kind:'def', prompt:concept.meaning.replace(re,'______'), answers:[E] });
+        return base('word_write', { kind:'def', prompt:concept.meaning.replace(re,'______'), answers:[E].concat(Exercise.accepted(concept,'word_write')), raw:concept });
       }
       case 'read_aloud': {
         const e0 = Exercise.pickFresh(concept.examples||[], bucket('ex:'+concept.id), e=>e && e.text && e.text.trim().length>=6); if(!e0) return null;
