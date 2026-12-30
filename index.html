@@ -735,7 +735,7 @@ const Storage = (function(){
   let db = null, timer = null, warned = false;
   const cache = Object.create(null);
   const dirty = new Set(), removed = new Set();
-  const NO_SYNC = new Set(['ai','dict','session','course']);   // never part of a backup, so changing them must not trigger a Drive upload
+  const NO_SYNC = new Set(['ai','dict','session','course','courses','courseActive']);   // never part of a backup, so changing them must not trigger a Drive upload
   const syncSoon = key => { if(window.LinguaDriveSync && !NO_SYNC.has(key)) window.LinguaDriveSync.schedule(); };
 
   /* ---- IndexedDB helpers ---- */
@@ -2480,10 +2480,22 @@ Return ONLY: {"concepts":[ ... ]} with one entry per item above, in the same ord
    so progress survives a re-import and syncs with everything else.
    ========================================================= */
 const Course = (function(){
-  let course = Storage.get('course', null);
+  // Several plans can live side by side. A plan is identified by its language plus its "id" (or, without one, its name);
+  // loading a file with the same identity updates that plan, any other file is added as a new plan with its own lesson ids.
+  const slugK = t => Utils.normalize(String(t)).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40) || 'x';
+  const keyOf = o => String(o.language||'')+'_'+slugK(o.id || o.name || 'course');
+  let plans = Storage.get('courses', null);
+  if(!Array.isArray(plans)){
+    plans = [];
+    const old = Storage.get('course', null);                                 // the single plan of earlier versions keeps its lesson ids ('crs_…')
+    if(old && Array.isArray(old.units)){ old.key = keyOf(old); old.prefix = 'crs_'; plans.push(old); Storage.set('courses', plans); }
+    Storage.remove('course');
+  }
+  let course = plans.find(p=>p.key===Storage.get('courseActive', null)) || plans[0] || null;
   const run = { on:false, stop:false, current:null, error:'', done:0, total:0, note:'' };
   const slugC = t => Utils.normalize(String(t)).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40) || 'x';
-  const lessonId = l => 'crs_'+l.id;
+  const prefixOf = p => p.prefix || 'crs_';
+  const lessonId = l => prefixOf(course)+l.id;
   const moduleName = u => u.id.replace(/^u/,'')+' · '+u.title;
   function validate(o){
     const errs = [];
@@ -2498,10 +2510,15 @@ const Course = (function(){
     });
     return errs.slice(0,5);
   }
-  function load(o){ const e = validate(o); if(e.length) return e; course = { name:String(o.name||'Course'), language:o.language, freeVocabulary:o.freeVocabulary===true, units:o.units.map(u=>({ id:u.id, title:u.title, level:u.level||'A1', focus:u.focus||'', lessons:u.lessons.map(l=>({ id:l.id, title:l.title, objective:typeof l.objective==='string' ? l.objective.trim() : '', grammar:(l.grammar||[]).map(String), concepts:l.concepts.map(c=>({ expression:String(c.expression), type:c.type||'vocabulary', sense:c.sense||'' })) })) })) }; Storage.set('course', course); syncObjectives(); return []; }
+  let lastLoad = null;
+  function load(o){ const e = validate(o); if(e.length) return e; const key = keyOf(o), name = String(o.name||'Course'), prev = plans.find(p=>p.key===key || (p.language===o.language && p.name.toLowerCase()===name.toLowerCase()));
+    const next = { key:prev ? prev.key : key, prefix:prev ? prefixOf(prev) : (plans.length ? 'crs_'+key.slice(0,28)+'_' : 'crs_'), name:name, language:o.language, freeVocabulary:o.freeVocabulary===true, units:o.units.map(u=>({ id:u.id, title:u.title, level:u.level||'A1', focus:u.focus||'', lessons:u.lessons.map(l=>({ id:l.id, title:l.title, objective:typeof l.objective==='string' ? l.objective.trim() : '', grammar:(l.grammar||[]).map(String), concepts:l.concepts.map(c=>({ expression:String(c.expression), type:c.type||'vocabulary', sense:c.sense||'' })) })) })) }; if(prev) plans[plans.indexOf(prev)] = next; else plans.push(next);
+    course = next; Storage.set('courses', plans); Storage.set('courseActive', next.key); lastLoad = { updated:!!prev, name:name }; syncObjectives(); return []; }
   // lessons already written get the blueprint's objective when they have none (an objective you edited yourself is never overwritten)
-  function syncObjectives(){ let n = 0; flat().forEach(x=>{ const les = Data.getLesson(lessonId(x.l)); if(les && x.l.objective && !(les.objectives||[]).some(o=>String(o).trim())){ les.objectives = [x.l.objective]; Data.upsertLesson(les); n++; } }); return n; }
-  function clear(){ course = null; Storage.remove('course'); }
+  function syncObjectives(){ let n = 0; plans.forEach(p=>p.units.forEach(u=>u.lessons.forEach(l=>{ const x = { l }; const les = Data.getLesson(prefixOf(p)+l.id); if(les && x.l.objective && !(les.objectives||[]).some(o=>String(o).trim())){ les.objectives = [x.l.objective]; Data.upsertLesson(les); n++; } }))); return n; }
+  function clear(){ plans = plans.filter(p=>p!==course); course = plans[0] || null; Storage.set('courses', plans); Storage.set('courseActive', course ? course.key : null); }
+  function setActive(key){ const p = plans.find(x=>x.key===key); if(p && !run.on){ course = p; Storage.set('courseActive', key); } }
+  const list = ()=>plans.map(p=>{ let total = 0, done = 0; p.units.forEach(u=>u.lessons.forEach(l=>{ total++; if(Data.getLesson(prefixOf(p)+l.id)) done++; })); return { key:p.key, name:p.name, language:p.language, total, done, active:p===course }; });
   const get = ()=>course;
   function flat(){ const out = []; if(course) course.units.forEach((u,ui)=>u.lessons.forEach((l,li)=>out.push({ u, l, ui, li }))); return out; }
   const isDone = l => !!Data.getLesson(lessonId(l));
@@ -2560,7 +2577,7 @@ const Course = (function(){
       }
     } finally { run.on = false; run.current = null; if(onTick) onTick(); }
   }
-  return { syncObjectives, get, load, clear, flat, counts, isDone, lessonId, missingFor, incomplete, runQueue, run, stop(){ run.stop = true; }, plan };
+  return { syncObjectives, get, load, clear, setActive, list, lastLoad:()=>lastLoad, flat, counts, isDone, lessonId, missingFor, incomplete, runQueue, run, stop(){ run.stop = true; }, plan };
 })();
 
 /* =========================================================
@@ -4263,7 +4280,13 @@ function viewCourse(){
       <button class="btn ghost" data-action="course-run" data-n="1" data-idx="${i}" ${(run.on||!cfgOk)?'disabled':''}>${done?'Regenerate':'Generate'}</button></div>`;
   });
   if(lastU>=0) html += '</div>';
-  return `<div class="card" style="margin-top:12px;">
+  const plansList = Course.list();
+  const picker = `<div class="card" style="margin-top:12px;">
+      ${plansList.length>1 ? `<div class="muted" style="margin-bottom:8px;">Your courses</div><div class="btn-row" style="flex-wrap:wrap;">${plansList.map(p=>`<button class="btn ${p.active?'':'secondary'}" data-action="course-pick" data-key="${e(p.key)}" ${run.on?'disabled':''} aria-pressed="${p.active}">${e(p.name)} <span class="faint">· ${p.done}/${p.total}</span></button>`).join('')}</div>` : ''}
+      <div class="btn-row" style="${plansList.length>1?'margin-top:10px;':''}"><label class="btn ghost" for="courseFile" style="cursor:pointer;">${ic('upload')}Load a course file</label><input type="file" id="courseFile" accept=".json,application/json" hidden></div>
+      <p id="courseMsg" class="faint" style="margin:6px 0 0;">A file with the same name updates that course; a different one is added next to the others.</p>
+    </div>`;
+  return picker+`<div class="card" style="margin-top:12px;">
       <h2 style="margin-top:0;">${e(c.name)}</h2>
       <div class="muted">${n.done} of ${n.total} lessons written · ${c.units.length} units</div>${bar}
       ${cfgOk ? '' : '<p class="faint">Add your Gemini key in Settings to generate lessons.</p>'}
@@ -5610,7 +5633,7 @@ function wireView(route, query){
     const ff = document.getElementById('courseFile');
     if(ff) ff.addEventListener('change', async ()=>{
       const msg = document.getElementById('courseMsg'), file = ff.files && ff.files[0]; if(!file) return;
-      try{ const errs = Course.load(JSON.parse(await file.text())); if(errs.length){ msg.textContent = errs.join(' '); return; } render(); }
+      try{ const errs = Course.load(JSON.parse(await file.text())); if(errs.length){ msg.textContent = errs.join(' '); return; } const ll = Course.lastLoad(); Utils.toast(ll.updated ? 'Course updated: '+ll.name : 'Course added: '+ll.name); render(); }
       catch(err){ msg.textContent = 'That file is not valid JSON.'; }
     });
   }
@@ -6089,7 +6112,8 @@ document.addEventListener('click', e=>{
     tick();
   }
   else if(action==='course-stop'){ Course.stop(); render(); }
-  else if(action==='course-remove'){ if(confirm('Remove the plan? The lessons already written stay in your library.')){ Course.clear(); render(); } }
+  else if(action==='course-pick'){ Course.setActive(el.dataset.key); render(); }
+  else if(action==='course-remove'){ if(confirm('Remove this plan? The lessons already written stay in your library. Your other courses are not affected.')){ Course.clear(); render(); } }
   else if(action==='resume-session'){
     closeModal();
     if(!ReviewSession.resume(el.dataset.lesson)){ Utils.toast('That lesson can no longer be resumed.'); return; }

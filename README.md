@@ -403,6 +403,15 @@ En Settings → *Reviews* eliges cuántos conceptos entran en cada tanda de repa
 ### Cursos avanzados: vocabulario libre
 Con `"freeVocabulary": true` en el blueprint, la IA ya no limita los ejemplos al vocabulario de lecciones anteriores: los escribe en inglés natural y más largo, y reutiliza las estructuras ya enseñadas. Úsalo en cursos B2 o superiores; en los de nivel básico déjalo apagado.
 
+### Varios cursos a la vez
+
+Cada blueprint se identifica por su idioma y su `id` (campo opcional del JSON) o, si no lo trae, por su `name`. Al cargar un archivo:
+
+- Si coincide con un curso ya cargado, **lo actualiza** (por ejemplo, para traer los objetivos nuevos).
+- Si es distinto, **se agrega** junto a los demás con ids de lección propios (`crs_<curso>_u01l1`), así que no pisa nada aunque las unidades y lecciones se llamen igual.
+
+En la pantalla Curso aparece un selector con tus cursos y su avance. "Quitar este plan" solo quita el plan activo; las lecciones ya escritas se quedan. El plan único de versiones anteriores se migra solo y conserva sus ids.
+
 ### Objetivo en el blueprint del curso
 Cada lección del blueprint puede llevar `"objective"` (una frase en tu idioma). Se guarda como el objetivo de la lección, se le pasa a la IA al escribir los conceptos y es lo que usa la explicación de la lección. Las lecciones ya generadas no cambian: edita su objetivo desde ⋯ → *Edit lesson* o bórralas y regenéralas.
 
