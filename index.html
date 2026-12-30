@@ -2484,11 +2484,20 @@ const Course = (function(){
   // loading a file with the same identity updates that plan, any other file is added as a new plan with its own lesson ids.
   const slugK = t => Utils.normalize(String(t)).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40) || 'x';
   const keyOf = o => String(o.language||'')+'_'+slugK(o.id || o.name || 'course');
+  // Lesson ids of the first plans were 'crs_<id>'. That prefix is kept only if the lessons stored under it really are this plan's
+  // (same titles); lessons with the same id but another title belong to a different course, so this plan gets an id range of its own.
+  function pickPrefix(p, used){
+    const own = 'crs_'+p.key.slice(0,28)+'_';
+    if(used.has('crs_')) return own;
+    let have = 0, same = 0;
+    p.units.forEach(u=>u.lessons.forEach(l=>{ const x = Data.getLesson('crs_'+l.id); if(x){ have++; if(Utils.normalize(x.title)===Utils.normalize(l.title)) same++; } }));
+    return have ? (same*2>=have ? 'crs_' : own) : (used.size ? own : 'crs_');
+  }
   let plans = Storage.get('courses', null);
   if(!Array.isArray(plans)){
     plans = [];
     const old = Storage.get('course', null);                                 // the single plan of earlier versions keeps its lesson ids ('crs_…')
-    if(old && Array.isArray(old.units)){ old.key = keyOf(old); old.prefix = 'crs_'; plans.push(old); Storage.set('courses', plans); }
+    if(old && Array.isArray(old.units)){ old.key = keyOf(old); old.prefix = pickPrefix(old, new Set()); plans.push(old); Storage.set('courses', plans); }
     Storage.remove('course');
   }
   let course = plans.find(p=>p.key===Storage.get('courseActive', null)) || plans[0] || null;
@@ -2512,7 +2521,8 @@ const Course = (function(){
   }
   let lastLoad = null;
   function load(o){ const e = validate(o); if(e.length) return e; const key = keyOf(o), name = String(o.name||'Course'), prev = plans.find(p=>p.key===key || (p.language===o.language && p.name.toLowerCase()===name.toLowerCase()));
-    const next = { key:prev ? prev.key : key, prefix:prev ? prefixOf(prev) : (plans.length ? 'crs_'+key.slice(0,28)+'_' : 'crs_'), name:name, language:o.language, freeVocabulary:o.freeVocabulary===true, units:o.units.map(u=>({ id:u.id, title:u.title, level:u.level||'A1', focus:u.focus||'', lessons:u.lessons.map(l=>({ id:l.id, title:l.title, objective:typeof l.objective==='string' ? l.objective.trim() : '', grammar:(l.grammar||[]).map(String), concepts:l.concepts.map(c=>({ expression:String(c.expression), type:c.type||'vocabulary', sense:c.sense||'' })) })) })) }; if(prev) plans[plans.indexOf(prev)] = next; else plans.push(next);
+    const next = { key:prev ? prev.key : key, prefix:'', name:name, language:o.language, freeVocabulary:o.freeVocabulary===true, units:o.units.map(u=>({ id:u.id, title:u.title, level:u.level||'A1', focus:u.focus||'', lessons:u.lessons.map(l=>({ id:l.id, title:l.title, objective:typeof l.objective==='string' ? l.objective.trim() : '', grammar:(l.grammar||[]).map(String), concepts:l.concepts.map(c=>({ expression:String(c.expression), type:c.type||'vocabulary', sense:c.sense||'' })) })) })) }; next.prefix = pickPrefix(next, new Set(plans.filter(p=>p!==prev).map(prefixOf)));
+    if(prev) plans[plans.indexOf(prev)] = next; else plans.push(next);
     course = next; Storage.set('courses', plans); Storage.set('courseActive', next.key); lastLoad = { updated:!!prev, name:name }; syncObjectives(); return []; }
   // lessons already written get the blueprint's objective when they have none (an objective you edited yourself is never overwritten)
   function syncObjectives(){ let n = 0; plans.forEach(p=>p.units.forEach(u=>u.lessons.forEach(l=>{ const x = { l }; const les = Data.getLesson(prefixOf(p)+l.id); if(les && x.l.objective && !(les.objectives||[]).some(o=>String(o).trim())){ les.objectives = [x.l.objective]; Data.upsertLesson(les); n++; } }))); return n; }
