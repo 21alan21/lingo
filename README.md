@@ -83,44 +83,50 @@ La dificultad la fija la escalera del nivel de la lección (qué peldaños usa) 
 
 ### La escalera: qué ejercicios lleva una sesión
 
-**Cada nivel tiene su propia escalera**, una para vocabulario y otra para gramática, de lo más fácil (reconocer) a lo más difícil (producir). Cada peldaño es un **grupo de ejercicios** que entrenan lo mismo; el concepto recibe uno de ellos y los grupos se reparten (rotan) entre conceptos. Si a un concepto le falta un dato para un ejercicio usa otro del grupo; si ninguno se puede, se salta el peldaño (siempre recibe al menos 2 ejercicios). Los ejercicios de habla (leer en voz alta) se añaden al final, ver «Leer en voz alta».
+**Cada nivel tiene su propia escalera**, una para vocabulario y otra para gramática, de lo más fácil (entender) a lo más difícil (producir). Cada escalón es un **grupo de ejercicios** que entrenan lo mismo con una dificultad parecida. El concepto recibe uno de ellos y los ejercicios del grupo rotan entre conceptos. Si a un concepto le falta un dato para un ejercicio usa otro del grupo; si ninguno se puede, se salta el escalón (siempre recibe al menos dos ejercicios).
+
+**Códigos:** cada ejercicio tiene un código `NIVEL-ESCALÓN-EJERCICIO`. `A2-4-3` es el nivel A2, su cuarto escalón, el tercer ejercicio de ese escalón (dentro del escalón van del más fácil al más difícil). Un mismo ejercicio puede estar en varios niveles. Settings → Lesson ladder muestra los códigos.
+
+Principios: primero se entiende, luego se oye, se usa en contexto, se construye, se escribe y se produce; el apoyo (tu idioma, las opciones, el audio) baja con el nivel; unir no es un escalón (es un ejercicio de la lección entera, ver abajo); leer en voz alta es un escalón propio, «Hablar», justo antes de producir, que se salta si Speaking está en off (en «some» lo reciben 1 de cada 3 conceptos).
 
 **Vocabulario**
 
-| Nivel | Peldaños (ejercicios por concepto) |
+| Nivel | Escalones (ejercicios por concepto, sin contar Hablar) |
 |---|---|
-| A1 (6) | Reconocer la palabra · Reconocerla al revés · Oírla · Unir · En contexto · Escribirla |
-| A2 (6) | Reconocer la palabra · Oírla · Unir (con definiciones) · En contexto · Escribirla · Producir |
-| B1 (6) | Oírla · En contexto · Definiciones · Construir · Escribirla · Producir |
-| B2 (5) | En contexto · Definiciones · Construir · Escribirla · Producir |
-| C1 (4) | Definiciones · Construir · Escribirla · Producir |
-| C2 (4) | Construir · Escribirla · Producir · Producir otra vez |
+| A1 (6) | 1 Entender · 2 Entender al revés · 3 Oírla · 4 Definición (en tu idioma) · 5 En contexto · 6 Escribir palabras · Hablar |
+| A2 (6) | 1 Entender · 2 Oírla · 3 En contexto · 4 Construir · 5 Escribir palabras · Hablar · 6 Producir |
+| B1 (6) | 1 En contexto · 2 Definiciones (en inglés) · 3 Construir · 4 Escribir palabras · 5 Oraciones · Hablar · 6 Producir |
+| B2 (5) | 1 En contexto · 2 Definiciones · 3 Escribir palabras · 4 Oraciones · Hablar · 5 Producir |
+| C1 (4) | 1 Definiciones · 2 Escribir palabras · 3 Oraciones · Hablar · 4 Producir |
+| C2 (4) | 1 Escribir palabras · 2 Oraciones · Hablar · 3 Producir guiado · 4 Producir libre |
 
-**Gramática**
+**Gramática** (un concepto por lección, así que un escalón de más cuesta un solo ejercicio)
 
-| Nivel | Peldaños (ejercicios por concepto) |
+| Nivel | Escalones |
 |---|---|
-| A1 (4) | Reconocer la forma · Construir la frase · Completar el hueco · Frase propia |
-| A2 (5) | Reconocer la forma · Construir la frase · Completar el hueco · Corregir el error · Frase propia |
-| B1 (5) | Reconocer la forma · Construir la frase · Completar el hueco · Corregir el error · Producir |
-| B2 (5) | Construir la frase · Completar el hueco · Corregir el error · Producir con indicación · Frase propia |
-| C1 y C2 (4) | Completar el hueco · Corregir el error · Producir con indicación · Frase propia |
+| A1 (4) | Reconocer la forma · Construir la frase · Completar el hueco · Hablar · Frase propia |
+| A2 (6) | Reconocer la forma · Construir la frase · Completar el hueco · Oraciones · Corregir el error · Hablar · Frase propia |
+| B1 (6) | Reconocer la forma · Construir la frase · Completar el hueco · Oraciones · Corregir el error · Hablar · Producir |
+| B2 (6) | Construir la frase · Completar el hueco · Oraciones · Corregir el error · Hablar · Producir guiado · Frase propia |
+| C1 y C2 (5) | Completar el hueco · Oraciones · Corregir el error · Hablar · Producir guiado · Frase propia |
 
-Qué ejercicios hay en cada peldaño:
+Qué ejercicios hay en cada escalón (en orden de dificultad):
 
-| Peldaño | Ejercicios del grupo |
+| Escalón | Ejercicios |
 |---|---|
-| Reconocer la palabra | palabra → opciones en tu idioma · palabra en tu idioma → opciones en el idioma que aprendes (a, b, c, d). «Al revés» es el mismo grupo en otro orden: con los dos peldaños el concepto recibe las dos direcciones |
-| Oírla | audio → significado · audio → palabra · palabra → elegir la grabación correcta (se ve el ícono de bocina y el número) |
-| Unir | pares · palabra con audio · palabra ↔ significado en las dos direcciones · (A2) palabra ↔ definición |
-| En contexto | hueco con opciones · frase correcta · hueco con audio |
-| Definiciones | definición en tu idioma / en el idioma que aprendes → palabra · unir con la definición |
-| Construir | ordenar la frase · ordenar por audio · dictado de palabra · dictado de frase |
-| Escribirla | traducción → palabra · hueco escrito · definición → palabra · traducir la frase · varios huecos · corregir el error |
-| Producir | frase propia · responder una pregunta · reescribir |
-| Gramática: Reconocer la forma | frase correcta · opción del hueco · hueco con audio |
+| Entender | A1: palabra → opciones en tu idioma (A1-1) y, al revés, tu idioma → opciones en inglés (A1-2). A2: ambos sentidos + definición en tu idioma → palabra |
+| Oírla | audio → significado · audio → palabra · (A2 en adelante) palabra → elegir la grabación correcta |
+| Definiciones | A1 y A2: definición en tu idioma → palabra. B1 en adelante: definición en el idioma que aprendes → palabra |
+| En contexto | hueco con opciones · hueco con audio (con la traducción como pista) · elegir la frase correcta |
+| Construir | ordenar la frase desde tu idioma · dictado de palabra · ordenar por audio |
+| Escribir palabras | A1: traducción → palabra · hueco escrito · dictado de palabra. A2 y B1: traducción → palabra · hueco escrito · definición → palabra · varios huecos. B2 en adelante: hueco escrito · definición → palabra · varios huecos. La definición va en tu idioma en A1 y A2 y en inglés después |
+| Oraciones | corregir el error · dictado de frase · traducir la frase |
+| Hablar | leer una frase en voz alta (práctica, no se califica) |
+| Producir | reescribir · responder una pregunta · frase propia (C2: guiado = reescribir y responder; libre = frase propia) |
+| Gramática: Reconocer la forma | hueco con opciones · hueco con audio · frase correcta |
 | Gramática: Construir la frase | ordenar · ordenar por audio |
-| Gramática: Completar el hueco | hueco escrito · traducir · varios huecos · dictado de frase (el hueco y los varios huecos solo si algún ejemplo trae `blank`/`blanks`; si no, entra otro del grupo, normalmente traducir) |
+| Gramática: Completar el hueco | hueco escrito · varios huecos (solo si algún ejemplo trae `blank`/`blanks`; si no, entra otro del grupo) |
+| Gramática: Oraciones | traducir · dictado de frase |
 | Gramática: Corregir el error | corregir la frase (necesita `commonMistakes`) |
 | Gramática: Producir | reescribir · responder · frase propia |
 
@@ -307,6 +313,7 @@ Ejercicio de habla (familia Speaking). Necesita micrófono y tu API key, y lo co
 1. Ves una frase de ejemplo; puedes escucharla, grabarte (hasta 15 s) y pulsar **Check my reading**.
 2. El audio se envía a Gemini (modelo de la tarea «escuchar tu voz») **sin la frase objetivo**, para que transcriba lo que dijiste y no lo que esperaba oír. Devuelve solo la transcripción literal (se muestra como «Transcript (model)»). No se comenta nada sobre pausas, vacilaciones ni ritmo: quien aprende un idioma las tiene y no cuentan.
 3. La comparación con la frase la hace la app (se da por buena si coincide al menos el 80 %, lo importante es que se te entienda): marca las palabras que no coinciden (caracteres, en japonés/chino) y muestra «X de N».
+4. **El consejo parte del sonido, no de lo que "dijiste".** La transcripción es lo que el modelo *oyó*, así que si pone «will» donde la frase tiene «would», la app dice «sonó como *will*», no «dijiste *will*»: tú intentabas decir *would* y el sonido se acercó a la otra palabra. Cuando hay diferencias, se hace una consulta corta de texto (tarea «quick checks») que explica en tu idioma qué sonido decide la diferencia (la *d* final, una letra muda, una vocal), qué suelen hacer con él los hispanohablantes y qué hacer la próxima vez. Aparece bajo «Sound» unos segundos después; si falla, solo se omite. No se envía audio en esa consulta, solo la frase, la transcripción y las diferencias.
 Límites a tener en cuenta: es una guía, no una nota. Detecta palabras omitidas o cambiadas, no evalúa fonemas ni acento, y la transcripción puede equivocarse. **En lecciones no cambia el calendario ni registra errores; en repasos solo suma cuando lo lees bien y nunca resta**, y nunca es el único ejercicio de un concepto. El audio viaja a Google; según sus términos, el nivel gratuito de la API puede usar los datos para mejorar sus productos. La grabación solo vive en memoria. En Safari (iPhone) la grabación se convierte a WAV en el navegador antes de enviarla; ese camino no se ha probado en un dispositivo real.
 
 ## Crear contenido con IA
@@ -331,11 +338,11 @@ Ambas funciones usan tu API key de Gemini, hacen **una llamada por clic** y no g
 
 ## Audio automático
 Para escuchar las palabras tanto como se pueda, la voz se activa sola (Ajustes → **Play audio automatically**, activado por defecto):
-- al aparecer una **ficha** de presentación o de repaso: se dice la expresión;
 - en los ejercicios de **escucha, dictado, «escribe lo que oyes»** y **ordenar desde audio**: suena al abrirse el ejercicio;
+- al aparecer una **ficha** de presentación o de repaso: se dice la expresión y, después, su primer ejemplo;
 - en **unir pares**: al tocar una palabra escrita en el idioma que aprendes (las traducciones y definiciones no suenan);
 - en **ordenar palabras**: al colocar cada palabra (tocando, arrastrando o con el teclado);
-- **después de responder** (bien o mal): se dice la respuesta correcta; en huecos y frases, la frase completa.
+- **después de responder** (bien o mal): se dice la respuesta correcta y nada más; en huecos, traducción y ordenar, la frase completa; si la respuesta es una palabra o una expresión, solo esa palabra. En producción libre («responder», «reescribir») no se dice nada. Al abrirse un ejercicio **solo suena lo que es el ejercicio** (escucha, dictado, ordenar por audio): nada que dé la respuesta. En los ejercicios con opciones que son grabaciones hay que tocar cada una. Si el sonido de acierto/error está activado, la voz espera unos 0,4 s para no taparse con él.
 Los botones 🔊 siguen funcionando aunque lo desactives. El audio automático solo funciona en navegadores con síntesis de voz.
 
 ## Library
@@ -412,6 +419,12 @@ Cada blueprint se identifica por su idioma y su `id` (campo opcional del JSON) o
 
 En la pantalla Curso aparece un selector con tus cursos y su avance. "Quitar este plan" solo quita el plan activo; las lecciones ya escritas se quedan. El plan único de versiones anteriores se migra solo y conserva sus ids.
 
+### Grafías regionales (US/UK)
+
+Cuando una palabra tiene otra grafía válida en otra variante del idioma (*advisor / adviser*, *color / colour*), **la IA lo anota al crear la lección**, en el campo `spellingVariants` del concepto: una lista de objetos con la grafía de cada región, por ejemplo `[{"US":"advisor","UK":"adviser"}]` (vacía casi siempre). La app no trae ninguna lista propia: solo respeta lo que trae la lección. Con ese campo, al calificar una respuesta escrita (y al leer en voz alta) **cualquiera de las dos grafías cuenta como correcta**. Si importas una lección a mano, puedes añadirlo tú al concepto. En lecciones ya creadas no existe el campo; ahí sigue funcionando el botón «My answer is also valid».
+
+Cuando la explicación de la IA ve que tu respuesta solo difiere en una grafía o uso regional, dice que **ambas son válidas y cuál se usa en cada región** (por ejemplo «advisor es la grafía americana y adviser la británica»), sin decir que una sea mejor o más precisa.
+
 ### Objetivo en el blueprint del curso
 Cada lección del blueprint puede llevar `"objective"` (una frase en tu idioma). Se guarda como el objetivo de la lección, se le pasa a la IA al escribir los conceptos y es lo que usa la explicación de la lección. Las lecciones ya generadas no cambian: edita su objetivo desde ⋯ → *Edit lesson* o bórralas y regenéralas.
 
@@ -422,6 +435,26 @@ En **Settings → Appearance → Interface language** eliges **English** o **Esp
 
 - Todos los ejercicios de escribir (completar el hueco escribiendo, traducir, dictado, corregir, escritura libre) usan el mismo cuadro de texto. En los guiados, Enter envía y Shift+Enter hace salto de línea; en la escritura libre, Enter hace salto de línea.
 - En el detalle de una lección, **Generar todas las explicaciones (N)** genera la explicación de la lección y la de cada concepto que aún no la tenga, una tras otra. Si falla (por ejemplo, límite de uso), se detiene y al pulsar de nuevo continúa donde quedó. Quedan guardadas y se leen sin internet.
+
+### Taller (escritura y conversaciones)
+
+Pestaña **Workshop** en la barra inferior, entre Library y Settings (ruta `#/write`). Eliges un tema, escribes de 100 a 250 palabras y la corrección llega al final.
+
+- **Temas:** lista fija en inglés por nivel (A2, B1, B2, C1; personal, historia, formal) con «Give me 3 more». Puedes añadir los tuyos y pedir ideas a la IA (se guardan como tus temas, marcados «AI»). En otros idiomas solo hay temas propios e ideas de la IA.
+- **Corrección (una llamada a Gemini):** resumen, hasta 3 prioridades, y por frase: tu texto con los fallos marcados, arreglo mínimo y versión natural. Cada fallo trae categoría, explicación en tu idioma y regla. Un fallo cuyo fragmento no está en tu frase se descarta.
+- **«My version is also valid»** descarta un fallo y deja de contarlo.
+- **«Save as concept»** (por corrección) crea un concepto en My Concepts con tu frase errónea como error común.
+- **My texts / My patterns:** historial y recuento de fallos por categoría.
+- **Privacidad:** los textos y borradores se guardan solo en este dispositivo (clave `writing`, fuera de backups y de Drive). Al pedir corrección, el texto se envía a Google (Gemini).
+
+**Conversaciones con misiones** (pestaña *Talk* del taller):
+
+- Una misión es un personaje, una situación y **2 objetivos**. Hablas hasta 8 turnos; la IA responde en personaje, sin corregir ni enseñar. Termina al cumplir los dos objetivos, al llegar al límite o cuando pulsas «End and get feedback».
+- **Origen:** lista fija en inglés por nivel (A2 a C1, con «Give me 3 more»), misiones que genera la IA, y **desde un módulo**: la IA crea una misión donde puedes usar expresiones de ese módulo y al final te dice cuáles usaste.
+- **Entrada:** texto o voz por turno. La voz se graba (máx. 15 s), se transcribe con Gemini y el texto queda en la caja para que lo edites antes de enviar. El audio va a Google, igual que en los ejercicios de habla.
+- La IA lee su respuesta en voz alta si «Play audio automatically» está activo; el botón del altavoz la repite.
+- **Feedback al final** (una llamada): resumen, si cumpliste cada objetivo, prioridades y tus frases corregidas, con el mismo «My version is also valid» y «Save as concept». Las conversaciones aparecen en My texts y cuentan en My patterns.
+- Una conversación sin terminar se retoma desde Talk. Se guarda solo en este dispositivo.
 
 ### Calidad y seguridad de las lecciones
 - **Vista previa al importar:** antes de instalar un JSON ves cuántos conceptos son nuevos y cuáles **reemplazarían** los tuyos (con qué cambia: expresión, significado, traducción, ejemplos). Por defecto se instala **como copia** (ids nuevos, lo tuyo intacto). Máximo 400 conceptos por lección y 3 MB por archivo.
